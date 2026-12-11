@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+cdk/cdk.out/
+web/dist/
+.env*
+*.local
+# account-specific deployment binding (contains account id / ARNs)
+OaiBoxPoc/agentcore/.cli/
+OaiBoxPoc/agentcore/aws-targets.json
+OaiBoxPoc/app/agent/demo-data/
+OaiBoxPoc/app/agent/.box-dist/

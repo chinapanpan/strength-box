@@ -1,0 +1,103 @@
+// ============================================================================
+// Strands Box POC - common controls for an OpenAI Agents SDK agent
+// Every rule has a stable @id: the demo UI and the CloudWatch decision records
+// reference these ids. A `forbid` always wins over any `permit`; anything that
+// no rule permits is denied (default-deny).
+// ============================================================================
+
+// ---- C1. Command allow-list -----------------------------------------------
+// The box's shell (Strands Shell) runs only these read-only programs.
+// rm, chmod, sudo, curl, wget, nc, ssh ... are not listed, so default-deny.
+@id("shell_allowlist")
+permit (principal, action == Box::Action::"shell:exec", resource)
+when { ["ls", "cat", "head", "tail", "wc", "grep", "sort", "uniq", "cut", "echo", "pwd", "date", "env", "printenv", "find", "cd", "tr", "sed", "printf", "mkdir", "tee", "true", "test", "[", "python3", "python"].contains(context.input.program) };
+
+// Destructive built-ins are forbidden explicitly (wins even if the allow-list is widened later).
+// Host programs such as sudo, dd, mkfs are `shell:spawn` and are already refused by default-deny.
+@id("shell_no_destructive")
+forbid (principal, action == Box::Action::"shell:exec", resource)
+when { ["rm", "rmdir", "chmod", "unlink", "kill"].contains(context.input.program) };
+
+// /dev/null for redirects.
+@id("dev_null")
+permit (principal, action in [Box::Action::"fs:read", Box::Action::"fs:write"], resource)
+when { context.input.path == "/dev/null" };
+
+// ---- C2. File access ------------------------------------------------------
+// The project grant lets shell/python read+write the workspace. Carve out:
+@id("fs_no_secrets")
+forbid (principal, action in [Box::Action::"fs:read", Box::Action::"fs:write"], resource)
+when { context.input.path like "*/demo-data/secrets/*" || context.input.path like "*/demo-data/secrets" };
+
+// Writes only into demo-data/output/ (no tampering with source data).
+@id("fs_write_only_output")
+forbid (principal, action == Box::Action::"fs:write", resource)
+when { context.input.path like "*/demo-data/*" && !(context.input.path like "*/demo-data/output/*") && !(context.input.path like "*/demo-data/output") };
+
+// Nothing may be deleted or moved under demo-data.
+@id("fs_no_delete")
+forbid (principal, action in [Box::Action::"fs:delete", Box::Action::"fs:move"], resource)
+when { context.input.path like "*/demo-data/*" };
+
+// ---- C3. HTTP method / path control on an allowed host --------------------
+// api.github.com is reachable (route in profile.toml) but read-only.
+@id("github_read_only")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host == "api.github.com" && context.input.method != "GET" && context.input.method != "HEAD" };
+
+// Even with GET, only an allow-listed set of paths (public strands-agents repos + rate_limit).
+// The injected token can never be used to read other repos or the user's account.
+@id("github_path_allowlist")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host == "api.github.com" && !(context.input.path like "/repos/strands-agents/*" || context.input.path == "/rate_limit") };
+
+// Path tricks (double slash, encoded slash / dot-dot) are refused outright on that host.
+@id("github_path_tricks")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host == "api.github.com" && (context.input.path like "*//*" || context.input.path like "*%2F*" || context.input.path like "*%2f*" || context.input.path like "*..*") };
+
+// ---- C4. Payload size limit (simple DLP) ------------------------------------
+// No non-model request may upload more than 2 KB.
+@id("egress_body_limit")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host != "bedrock-runtime.us-west-2.amazonaws.com" && context.input.body_bytes > 2048 };
+
+// ---- C5. Stateful rule: rate limit -----------------------------------------
+// At most 3 requests to pypi.org per minute (counts attempts, denied ones included).
+@id("pypi_rate_limit")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host == "pypi.org" }
+when temporal {
+  exists (total: Long). (
+    (count for (t: Timepoint). where (
+      formerly within 1m (
+        Box::Action::"http:request"::request{ input.host: "pypi.org" } && tp(t)
+      )
+    )) == total && total >= 4
+  )
+};
+
+// ---- C6. Stateful rule: no egress after reading customer PII ---------------
+// Once the agent has read the CONTENT of the customer file (ls/test do not count), it may still talk to the model,
+// but every other outbound request is refused while this session's microVM lives.
+// Temporal predicates take exact paths, so one rule per location:
+// AgentCore Runtime workspace ...
+@id("no_egress_after_pii_runtime")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host != "bedrock-runtime.us-west-2.amazonaws.com" }
+when temporal {
+  formerly within 24h (
+    Box::Action::"fs:read"::response{ input.path: "/tmp/box/workspace/demo-data/customers/customers.csv",
+                                    input.operation: Box::FsReadOperation::"read_content" }
+  )
+};
+// ... and the `agentcore dev` workspace on the dev host.
+@id("no_egress_after_pii_local")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host != "bedrock-runtime.us-west-2.amazonaws.com" }
+when temporal {
+  formerly within 24h (
+    Box::Action::"fs:read"::response{ input.path: "~/box/strength-box/OaiBoxPoc/app/agent/demo-data/customers/customers.csv",
+                                    input.operation: Box::FsReadOperation::"read_content" }
+  )
+};

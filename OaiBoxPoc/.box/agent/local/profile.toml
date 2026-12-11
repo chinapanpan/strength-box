@@ -1,0 +1,56 @@
+# Runs the agent of the AgentCore project 'OaiBoxPoc' in a box.
+# Written by `agentcore create` or `agentcore add runtime` for app/agent: `agentcore dev` runs `box run ../../.box/agent/local/profile.toml` there, so the agent can reach no other folder of the project.
+packs = ["@box/base", "@box/bedrock"]
+# The policy files whose rules box loads, beside this profile. aws-metadata-block.dw keeps the
+# agent from the AWS instance metadata service. Put rules of your own in another file beside it,
+# such as policy.dw, and add it to this list.
+policies = ["aws-metadata-block.dw", "controls.dw"]
+
+[profile]
+name = "OaiBoxPoc-agent"
+
+# The agent, and the tools its packs add, can read and write the folder box starts in.
+[project]
+access = "write"
+
+[options]
+# The AWS region `agentcore create` resolved. Change it to call Bedrock in another region
+# under `agentcore dev`; build and deploy set the region they deploy to.
+bedrock.region = "us-west-2"
+
+[agent]
+command = ["${{ workspace }}/.venv/bin/python", "-m", "uvicorn", "main:app", "--app-dir", "${{ workspace }}", "--reload", "--reload-dir", "${{ workspace }}", "--host", "127.0.0.1", "--port", "8081"]
+
+[agent.env]
+LOCAL_DEV = "1"
+PORT = "8081"
+PYTHONUTF8 = "1"
+LITELLM_LOCAL_MODEL_COST_MAP = "True"
+# OTel auto-instrumentation of these adds 10+ s to start-up inside the box (Runtime health check ~30 s).
+OTEL_PYTHON_DISABLED_INSTRUMENTATIONS = "aws_openai_agents,aws_langchain,aws_llama-index,aws_crewai,system_metrics"
+PYTHONUNBUFFERED = "1"
+
+[agent.filesystem]
+read = ["${{ workspace }}", { path = "${{ workspace }}/.venv", optional = true }, { path = "${{ home }}/.local/share/uv/python", optional = true }]
+exec = [{ path = "${{ workspace }}/.venv", optional = true }, { path = "${{ home }}/.local/share/uv/python", optional = true }]
+deny_write = [{ path = "${{ workspace }}/.venv", optional = true }]
+
+[[agent.ingress]]
+listen = "127.0.0.1:8080"
+workload_port = 8081
+
+# Sign the model calls with the AWS default credential chain, as `agentcore dev` does without a
+# box, rather than with the Bedrock API key that @box/bedrock reads from AWS_BEARER_TOKEN_BEDROCK.
+[egress.bedrock]
+secret.ref = "aws://"
+
+# ---- POC egress allow-list ------------------------------------------------
+# Every host not listed in a route is unreachable (default-deny).
+# GitHub API: Box injects the real token; the agent only ever sees a stand-in value.
+[egress.github]
+destinations = ["api.github.com"]
+secret.ref = "env://GITHUB_TOKEN"
+
+# A public host with no credential.
+[egress.pypi]
+destinations = ["pypi.org"]

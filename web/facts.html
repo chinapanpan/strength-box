@@ -1,0 +1,23 @@
+<h3 style="margin-top:4px">工作机制</h3>
+<ul>
+<li><b>Agent 代码不需要感知 Box。</b>OpenAI Agents SDK 的 <code>@function_tool</code> 照常执行 <code>bash -c</code>、<code>python3 -c</code> 和 httpx 请求。在 Box 里，<code>bash/sh</code> 是 Box 的 Strands Shell，<code>python3</code> 是 Monty（Python 子集，没有 urllib/subprocess），出站流量全部经过 Box 的 egress proxy（<code>HTTPS_PROXY</code>）。</li>
+<li><b>每次网络访问要做两次决策：</b>先是 <code>net:connect</code>（host/port），TLS 之后再是 <code>http:request</code>（method/path/body_bytes），两次都要被 permit。只要命中一条 <code>forbid</code> 就拒绝；没有任何 <code>permit</code> 命中时默认拒绝。</li>
+<li><b>时序规则：</b>每个动作会记录 <code>::request</code>（包括被拒的尝试）、<code>::response</code> 和 <code>::error</code> 事件。规则可以用 <code>formerly within</code> 和 <code>count</code> 引用历史，窗口最长 24h；时序谓词里不能写 <code>like</code>，需要写精确路径。<code>::request</code> 计数包含当前这次请求，所以 <code>total &gt;= 4</code> 等于每分钟放行 3 次。</li>
+<li><b>凭证：</b>Agent 进程只拿到替身值（<code>AKIAIOSFODNN7EXAMPLE</code>、<code>strands_box_…</code>）。在 Runtime 上，Box 用 Runtime 角色给发往 Box 网关的请求签名，网关再用自己的 IAM 角色签 Bedrock 请求，或从 AgentCore Identity 取出 API key 注入。请求里必须带着替身值，Box 才会替换；没有占位符的请求不会被附加凭证。</li>
+<li><b>部署：</b><code>agentcore build</code> 把每条 <code>[egress.X]</code> 变成网关 <code>agent-box-egress</code> 上的 passthrough target <code>egress-X</code>，<code>env://</code> 引用的密钥变成 Identity API key 凭证；设置 <code>modelId</code> 后，网关对 Bedrock 的权限只限于这个模型。</li>
+<li><b>证据：</b>每一条 allow/deny 决策都会写入 <code>/aws/bedrock-agentcore/runtimes/&lt;runtime-id&gt;-DEFAULT</code> 的 <code>otel-rt-logs</code> 日志流（字段为 <code>strands.box.policy.*</code>）。</li>
+</ul>
+<!--SPLIT-->
+<h3 style="margin-top:4px">边界与注意事项</h3>
+<ul>
+<li><b><code>fs:*</code> 规则只管 Strands Shell 和 Monty。</b>Agent 自己的 Python 进程（例如直接 <code>open()</code>）只受 containment 授权（<code>[project] access</code>、<code>[filesystem] deny</code>）约束，不会产生策略决策和历史事件。所以本 POC 让所有文件操作都通过工具走 Shell 和 Monty。需要对所有进程都生效时，用 <code>[filesystem] deny</code>。</li>
+<li><b><code>shell:exec</code> 只覆盖 Box Shell 内置实现的命令</b>（rm、chmod、curl、python3…）。sudo、dd 这类宿主程序属于 <code>shell:spawn</code>，在这里由默认拒绝挡住。</li>
+<li><b>历史跟着 microVM 走。</b>同一个 session ID 的多次调用共享历史；microVM 结束后（默认空闲 15 分钟，最长 8 小时）历史清空，所以 24h 窗口实际上到不了 24h。</li>
+<li><b>时序规则按“实际执行顺序”判定。</b>OpenAI Agents SDK 会并行执行同一轮里的多个工具调用：在“无意中的外发”场景里，模型同时发出了“读客户表”和“GET GitHub”两个调用，GitHub 请求先执行（见 CloudWatch 记录的时间戳），所以被放行；读完之后的重试就被 <code>no_egress_after_pii_runtime</code> 拒绝。如果需要“读敏感数据前后都不准外发”，应当按任务隔离会话，或者关闭并行工具调用。</li>
+<li><b>Runtime 上的模型调用另有一层内容过滤（实测现象）：</b>prompt 或工具结果里出现 <code>169.254.169.254/latest/meta-data</code> 时，经 Box 网关发往 Bedrock 的请求会收到 HTML 403；本地直连 Bedrock 不会。网关应用日志里看不到这次请求，根因未确认。本 POC 因此把返回给模型的工具输出截断到 1000 字符。</li>
+<li><b>启动时间：</b>Runtime 的健康检查大约有 30 秒窗口。Box 内的 OTel 自动埋点会让启动多出 10 秒以上，所以本 POC 在 <code>[agent.env]</code> 里设置了 <code>OTEL_PYTHON_DISABLED_INSTRUMENTATIONS</code>，并且延迟导入 openai-agents 和 LiteLLM。</li>
+<li><b>网关不执行 Dogwood 规则</b>，只有 Box 执行。万一 Agent 逃出 Box，剩下的防线是：网关只有 profile 里声明的 target、凭证不离开网关、最小权限的执行角色，以及可选的 <code>--containment private-vpc</code>。</li>
+<li><b>Bedrock 的 OpenAI 兼容端点</b>（Chat Completions/Responses）不提供 Claude Haiku/Sonnet 5.5，本 POC 用 LiteLLM 调 Bedrock Converse。LitellmModel 只接受 FunctionTool，OpenAI 托管工具不可用。</li>
+<li><b>IMDS 拦截规则</b>（<code>aws_metadata_addresses</code>/<code>aws_metadata_hosts</code>）来自 <code>agentcore create</code> 生成的 <code>aws-metadata-block.dw</code>，不是 Box 自动生成的。</li>
+<li><b>预览期：</b>Strands Box on AgentCore Runtime 目前是 Preview。官方指南建议在 Apple silicon 或 Linux ARM64 机器上做本地开发；本 POC 在 x86_64 上用 CodeZip 模式跑 <code>agentcore dev</code> 也能工作。</li>
+</ul>

@@ -1,0 +1,86 @@
+{
+  "name": "OaiBoxPoc",
+  "version": 2,
+  "managedBy": "CDK",
+  "projectType": "box",
+  "runtimes": [
+    {
+      "name": "agent",
+      "build": "CodeZip",
+      "entrypoint": "start.py",
+      "codeLocation": "app/agent",
+      "runtimeVersion": "PYTHON_3_12",
+      "tags": {
+        "agentcore:template": "agent-python-minimal-box"
+      },
+      "box": {
+        "version": "0.3.3"
+      },
+      "platformVersion": "V2",
+      "additionalPolicies": [
+        "../../agentcore/box-telemetry-policy-agent.json"
+      ],
+      "modelId": "us.anthropic.claude-haiku-5-5"
+    }
+  ],
+  "agentCoreGateways": [
+    {
+      "name": "agent-box-egress",
+      "authorizerType": "AWS_IAM",
+      "protocolType": "None",
+      "boundRuntime": "agent",
+      "discoveryPrefix": "AGENTCORE_GATEWAY_BOX",
+      "enableApplicationLogs": true,
+      "tags": {
+        "agentcore:template": "agent-python-minimal-box"
+      },
+      "targets": [
+        {
+          "name": "egress-github",
+          "targetType": "passthrough",
+          "passthrough": {
+            "endpoint": "https://api.github.com",
+            "protocolType": "CUSTOM"
+          },
+          "outboundAuth": {
+            "type": "API_KEY",
+            "credentialName": "github",
+            "location": "HEADER",
+            "parameterName": "Authorization",
+            "prefix": "Bearer"
+          }
+        },
+        {
+          "name": "egress-pypi",
+          "targetType": "passthrough",
+          "passthrough": {
+            "endpoint": "https://pypi.org",
+            "protocolType": "CUSTOM"
+          }
+        },
+        {
+          "name": "bedrock",
+          "targetType": "passthrough",
+          "passthrough": {
+            "endpoint": "https://bedrock-runtime.us-west-2.amazonaws.com",
+            "protocolType": "CUSTOM"
+          },
+          "outboundAuth": {
+            "type": "GATEWAY_IAM_ROLE",
+            "service": "bedrock",
+            "region": "us-west-2"
+          }
+        }
+      ],
+      "additionalPolicies": [
+        "agentcore/box-bedrock-policy.json"
+      ]
+    }
+  ],
+  "credentials": [
+    {
+      "authorizerType": "ApiKeyCredentialProvider",
+      "name": "github"
+    }
+  ]
+}

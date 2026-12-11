@@ -1,0 +1,6 @@
+{
+  "agent-box-egress": [
+    "egress-github",
+    "egress-pypi"
+  ]
+}
