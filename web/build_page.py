@@ -47,36 +47,19 @@ def snippet_html(file_label: str, body: str) -> str:
     return f'<div class="snip"><span class="fn">{html.escape(file_label)}</span>{inner}</div>'
 
 
-def run_buttons(runs) -> str:
+def scen_list() -> list:
+    """Scenarios for the tabbed player. Featured ones get a number; MORE go under '更多场景'."""
     out = []
-    for sid, label in runs:
-        llm = " llm" if sid.startswith("llm") else ""
-        out.append(f'<button class="runbtn{llm}" data-run="{sid}">{html.escape(label)}</button>')
-    return '<div class="runs">' + "".join(out) + "</div>"
-
-
-def featured_html() -> str:
-    parts = []
     for c in FEATURED:
-        parts.append(
-            f'<div class="card rcard" data-card="{c["key"]}">'
-            f'<div class="rhead"><span class="rno">{c["no"]}</span><div><span class="rtag">{html.escape(c["tag"])}</span>'
-            f'<h3>{html.escape(c["title"])}</h3></div></div>'
-            f'<p class="rplain">{html.escape(c["plain"])}</p>'
-            + "".join(snippet_html(f, b) for f, b in c["snippets"])
-            + run_buttons(c["runs"]) + '<div class="result"></div></div>')
-    return "\n".join(parts)
-
-
-def more_html() -> str:
-    parts = []
+        out.append({"key": c["key"], "no": c["no"], "group": "featured", "tag": c["tag"], "title": c["title"],
+                    "plain": c["plain"], "snips": "".join(snippet_html(f, b) for f, b in c["snippets"]), "runs": c["runs"]})
     for c in MORE:
-        parts.append(
-            f'<div class="card mcard" data-card="{c["key"]}"><div class="rhead"><span class="rtag">{html.escape(c["tag"])}</span>'
-            f'<h4>{html.escape(c["title"])}</h4></div><p class="rplain" style="margin:6px 0">{html.escape(c["plain"])}</p>'
-            + "".join(snippet_html(f, b) for f, b in c["snippets"])
-            + run_buttons(c["runs"]) + '<div class="result"></div></div>')
-    return "\n".join(parts)
+        out.append({"key": c["key"], "no": "", "group": "more", "tag": c["tag"], "title": c["title"],
+                    "plain": c["plain"], "snips": "".join(snippet_html(f, b) for f, b in c["snippets"]), "runs": c["runs"]})
+    out.append({"key": "free", "no": "", "group": "more", "tag": "自由提问", "title": "让 Agent 自由执行（需演示口令）",
+                "plain": "由 LLM 决定调用哪些工具，最多 300 字。提示词里不要包含元数据服务地址（见“机制要点”）。",
+                "snips": "", "runs": [["free", "自由提问"]]})
+    return out
 
 
 def load_payloads() -> dict:
@@ -132,8 +115,7 @@ def main():
     left, _, right = facts.partition("<!--SPLIT-->")
     out = (tpl.replace("__API_BASE__", a.api.rstrip("/"))
               .replace("__BOX_SVG__", box_svg())
-              .replace("__CARDS__", featured_html())
-              .replace("__MORE__", more_html())
+              .replace("__SCENS_JSON__", json.dumps(scen_list(), ensure_ascii=False))
               .replace("__POLICY_JSON__", json.dumps(POLICY_FILES["controls.dw"].read_text()))
               .replace("__CODE_JSON__", json.dumps(code))
               .replace("__REPLAY_JSON__", json.dumps(replay))

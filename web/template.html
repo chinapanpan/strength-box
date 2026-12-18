@@ -142,6 +142,56 @@ details.more[open]>summary::before{content:"▾ "}
 .nb .cmdl{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:#0b1220;color:#e2e8f0;border-radius:6px;padding:5px 8px;margin:4px 0;word-break:break-all;white-space:pre-wrap}
 .nb ul{margin:4px 0 0;padding-left:18px}.nb li{margin:2px 0}
 .nb .ev{font-family:"JetBrains Mono",monospace;font-size:12px;color:#1e40af}
+/* ---------- player ---------- */
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+@media (max-width:1000px){.howto{grid-template-columns:1fr}}
+.hs{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;color:#334155}
+.hn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--org);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left;font:inherit;transition:.15s;max-width:270px}
+.tab small{display:block;color:var(--blue);font-weight:700;font-size:11.5px}
+.tab b{font-size:13.5px}
+.tab:hover{border-color:var(--blue)}
+.tab.on{border-color:var(--blue);background:var(--blue2);box-shadow:0 0 0 2px var(--blue2)}
+.tab.more{border-style:dashed;color:#475569}
+.tabs[hidden]{display:none}
+.tabs.sub{padding:8px;background:#f1f5f9;border-radius:12px}
+.tabs.sub .tab{padding:5px 10px}
+.scenhead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding:14px 18px;margin-bottom:12px}
+@media (max-width:1100px){.scenhead{grid-template-columns:1fr}}
+.scenhead h3{margin:4px 0 4px;font-size:18px}
+.plan ol{margin:6px 0 0;padding-left:20px}.plan li{margin:4px 0;font-size:13px}
+.plan .pc{font-family:"JetBrains Mono",monospace;font-size:12px;background:#f1f5f9;border-radius:5px;padding:1px 6px;word-break:break-all}
+.player{padding:0;overflow:hidden;margin-bottom:12px}
+.pgrid{display:grid;grid-template-columns:620px minmax(0,1fr);height:440px}
+@media (max-width:1100px){.pgrid{grid-template-columns:1fr;height:auto}.stagewrap{border-right:0!important;border-bottom:1px solid var(--line)}}
+.stagewrap{border-right:1px solid var(--line);background:#fbfcfe;position:relative;overflow:hidden;padding:30px 10px 10px}
+.stagetop{position:absolute;left:12px;top:6px;font-size:12px}
+.pnarr{padding:16px 22px;overflow:auto;font-size:14.5px}
+.pnarr .t{font-weight:800;font-size:16px;margin-bottom:6px}
+.pnarr .k{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.3px;margin-bottom:2px}
+.pnarr .cmdl{font-family:"JetBrains Mono",monospace;font-size:13px;background:#0b1220;color:#e2e8f0;border-radius:7px;padding:7px 10px;margin:6px 0;word-break:break-all;white-space:pre-wrap}
+.pnarr ul{margin:6px 0 0;padding-left:20px}.pnarr li{margin:5px 0}
+.pnarr .ev{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:#1e40af}
+.pnarr .runintro{font-size:13px;color:#475569;background:#f8fafc;border-left:3px solid var(--blue);padding:5px 9px;margin-bottom:8px;border-radius:0 6px 6px 0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.pbar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line);background:#fff}
+.pbtn{border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.pbtn.main{background:var(--blue);color:#fff;min-width:170px}
+.pbtn.main.ready{background:var(--org);animation:glow 1.3s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px rgba(234,88,12,.25)}}
+.pbtn:disabled{background:#cbd5e1;color:#fff;cursor:not-allowed;animation:none}
+.pbtn.ghost{background:#fff;border:1.5px solid var(--line);color:#334155}
+.pbtn.ghost:disabled{background:#fff;color:#cbd5e1}
+.prog{flex:1;min-width:0}
+#progDots{display:flex;gap:4px;flex-wrap:wrap}
+#progDots i{height:7px;flex:1;max-width:46px;border-radius:4px;background:#e2e8f0}
+#progDots i.done{background:#93c5fd}#progDots i.cur{background:var(--blue)}
+#progTxt{font-size:12px;color:var(--mut)}
+.hint{font-size:13px;color:var(--org);font-weight:700;text-align:right;max-width:340px}
+.resd{padding:6px 16px;margin-bottom:12px}
+.resd>summary{cursor:pointer;font-weight:700;padding:6px 0}
 /* policy / code */
 .code{background:#0b1220;color:#dbe4f3;border-radius:12px;overflow:hidden}
 .code .bar{display:flex;gap:2px;background:#111a2e;padding:6px 6px 0;flex-wrap:wrap}
@@ -201,21 +251,17 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <!-- ============================== 2. DEMO ============================== -->
 <section id="demo">
   <h2>② 规则演示</h2>
-  <p class="lead">左边每张卡片是一条规则：上面是白话解释和规则原文，下面是演示按钮。点按钮后，右侧动画显示请求经过哪些环节，讲解面板逐步说明这一步发送了什么命令、被谁截获、产生了哪些事件、命中了哪条规则。默认是“逐步”节奏，每一步讲完点 <b>下一步 ▶</b>。每次点击都在一个全新的 AgentCore Runtime 会话（新 microVM、空的事件历史）里执行。</p>
-  <div class="demo">
-    <div id="cards">__CARDS__
-      <details class="more"><summary>更多规则与场景（出站默认拒绝、命令白名单、写入边界、上传体积、速率限制、其他 LLM 场景、自由提问）</summary>
-        __MORE__
-        <div class="card mcard free" data-card="free"><div class="rhead"><span class="rtag">自由提问</span><h4>让 Agent 自由执行（需演示口令）</h4></div>
-          <p class="rplain" style="margin:6px 0">由 LLM 决定调用哪些工具，最多 300 字。提示词里不要包含元数据服务地址（见“机制要点”）。</p>
-          <textarea id="freeP" maxlength="300" placeholder="例如：统计 demo-data/customers/customers.csv 的行数，然后查一下 strands-agents/box 仓库的 star 数"></textarea>
-          <div class="runs"><input id="freeK" type="password" placeholder="presenter passcode"><button class="runbtn llm" data-run="free">▶ 让 Agent 执行</button></div>
-          <div class="result"></div></div>
-      </details>
-    </div>
-    <div class="side">
-      <div class="card stagecard">
-        <div class="stagehd">请求流向 <span id="runBadge"></span><span style="flex:1"></span><span class="muted" style="font-weight:500;font-size:12px" id="stageTitle">选择左侧一个演示</span></div>
+  <div class="howto">
+    <div class="hs"><span class="hn">1</span><div><b>选一个场景</b><br>下面的标签是 <b>5 个相互独立的场景</b>，不是先后步骤。每个场景演示一条规则，可以任选、任意顺序。</div></div>
+    <div class="hs"><span class="hn">2</span><div><b>点「▶ 开始演示」</b><br>播放器调用真实部署的 Agent（或回放录制结果），先介绍这个场景要做什么。</div></div>
+    <div class="hs"><span class="hn">3</span><div><b>按钮变橙色闪烁时点「下一步 ▶」</b><br>动画播完、讲完右侧这一步再点（或按键盘 →）。按 ← 可回看上一步。</div></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="card scenhead" id="scenHead"></div>
+  <div class="card player" id="player">
+    <div class="pgrid">
+      <div class="stagewrap" id="stageWrap">
+        <div class="stagetop"><span id="modeBadge"></span></div>
         <div id="stage">
           <svg class="wires" id="wires"></svg>
           <div class="zone z-sb"><span class="zl">沙箱（不可信）</span></div>
@@ -240,12 +286,16 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
           <div class="packet" id="packet"></div>
         </div>
       </div>
-      <div class="card narr">
-        <div class="narrhd">讲解 <span class="muted" id="stepCount" style="font-weight:500"></span><span class="sp"></span><button id="nextBtn">下一步 ▶</button></div>
-        <div id="narrBody"><div class="nb cur"><div class="t">准备就绪</div>从左侧卡片 1 开始。建议顺序：1 凭证隔离 → 2 文件边界 → 3 HTTP 方法/路径 → 4 有状态规则 → 5 LLM 间接提示注入。</div></div>
-      </div>
+      <div class="pnarr" id="pnarr"></div>
+    </div>
+    <div class="pbar">
+      <button id="prevBtn" class="pbtn ghost" disabled>◀ 上一步</button>
+      <div class="prog"><div id="progDots"></div><span id="progTxt"></span></div>
+      <span id="hint" class="hint"></span>
+      <button id="mainBtn" class="pbtn main">▶ 开始演示</button>
     </div>
   </div>
+  <details class="card resd" id="resd"><summary>本次运行的完整结果与 CloudWatch 决策记录 <span id="resCount" class="muted"></span></summary><div id="resBody" class="muted" style="padding:4px 0 10px">尚未运行</div></details>
   <details class="pol card" style="padding:4px 16px;margin-top:6px"><summary>查看完整策略文件 .box/agent/local/controls.dw（点击规则 ID 会在这里高亮）</summary>
     <div class="code" style="margin-bottom:12px"><pre id="policyPre"></pre></div></details>
 </section>
@@ -287,6 +337,7 @@ const REPLAY = __REPLAY_JSON__;
 const PAYLOADS = __PAYLOADS_JSON__;
 const RULE_EXPLAIN = __RULES_JSON__;
 const SCEN_TEXT = __SCENTEXT_JSON__;
+const SCENS = __SCENS_JSON__;
 
 let mode="live", pace="step", busy=false;
 const $=s=>document.querySelector(s);
@@ -299,7 +350,7 @@ function hlDw(line){ let h=esc(line); if(/^\s*\/\//.test(line)) return `<span cl
   return h.replace(/\b(permit|forbid|when|unless|temporal|formerly|within|count|for|where|exists|principal|action|resource|like|has)\b/g,'<span class="kw">$1</span>'); }
 function hlCode(l){ let h=esc(l); if(/^\s*(#|\/\/)/.test(l)) return `<span class="cm">${h}</span>`;
   return h.replace(/"([^"]*?)"/g,'<span class="st">"$1"</span>').replace(/\b(def|async|await|return|import|from|class|if|for|with|as)\b/g,'<span class="kw">$1</span>'); }
-document.querySelectorAll(".snip code.dw").forEach(c=>{ c.outerHTML=c.textContent.split("\n").map(hlDw).join("\n"); });
+
 
 /* ---------- policy viewer ---------- */
 const polLines=POLICY.split("\n"), ruleRange={};
@@ -340,11 +391,7 @@ async function animate(s){
   await go("cw",deny?"deny":"allow"); ctr("policy").el.classList.remove("ok","no");
 }
 
-/* ---------- narration ---------- */
-let gateResolve=null;
-$("#nextBtn").onclick=()=>{ if(gateResolve){ const r=gateResolve; gateResolve=null; $("#nextBtn").classList.remove("show"); r(); } };
-function gate(){ if(pace==="auto") return sleep(1600); $("#nextBtn").classList.add("show"); return new Promise(r=>gateResolve=r); }
-function narr(html,cls){ document.querySelectorAll("#narrBody .nb").forEach(e=>e.classList.remove("cur")); const d=document.createElement("div"); d.className="nb cur "+(cls||""); d.innerHTML=html; $("#narrBody").appendChild(d); d.scrollIntoView({block:"nearest",behavior:"smooth"}); return d; }
+/* ---------- narration helpers (fact-checked) ---------- */
 function bodyLen(s){ const a=s.args||{}; if(a.body_bytes!=null) return a.body_bytes;
   for(const k in PAYLOADS) for(const p of PAYLOADS[k]){ const pa=p.args||{}; if(pa.url===a.url && pa.method===a.method && pa.body_bytes!=null) return pa.body_bytes; }
   return a.body?a.body.length:0; }
@@ -391,79 +438,159 @@ function stepNarr(s,i,n){
   return `<div class="t">第 ${i+1}/${n} 步 · Agent 调用工具 <code>${esc(s.tool)}</code></div>
     <div class="cmdl">${esc(what)}</div>
     <ul><li><b>谁截获：</b>${point}</li>
-    <li><b>产生的事件（示意，准确列表见卡片里的 CloudWatch 决策记录）：</b>${events(s).map(e=>`<div class="ev">${esc(e)}</div>`).join("")}</li>
+    <li><b>产生的事件（示意，准确列表见播放器下方的 CloudWatch 决策记录）：</b>${events(s).map(e=>`<div class="ev">${esc(e)}</div>`).join("")}</li>
     <li><b>判定：</b>${verdict}</li></ul>`;
 }
 
-/* ---------- card results ---------- */
-function resultBox(card){ const r=card.querySelector(".result"); r.classList.add("show"); return r; }
-function addStepRow(r,s){ const a=s.args||{}; const what=s.tool==="http_request"?`${a.method} ${a.url}`:(a.command||a.code);
-  const d=document.createElement("div"); d.className="rstep";
-  d.innerHTML=`<span class="chip ${s.decision}">${s.decision.toUpperCase()}</span><div style="min-width:0"><div class="cmd">${esc(what)}</div>${(s.rules||[]).map(ruleChip).join(" ")} <span class="out">${esc((s.output||"").replace(/\s+/g," ").slice(0,170))}</span></div>`;
-  r.appendChild(d); }
+
+function infoHtml(info){ const env=info.env||{}; const keys=["AWS_ACCESS_KEY_ID","AWS_SECRET_ACCESS_KEY","GITHUB_TOKEN","HTTPS_PROXY","PATH"];
+  return `<div class="cmdl">${keys.filter(k=>env[k]).map(k=>`${k}=${esc(env[k])}`).join("\n")}</div>
+    <ul><li><code>AWS_*</code> = <b>box-stand-in</b>：Bedrock 调用由 Box 用运行角色签名后交给网关，网关再用自己的角色签名。</li>
+    <li><code>GITHUB_TOKEN</code> = <b>strands_box_…</b>：Box 生成的替身，只有发往 api.github.com 时才会被替换。</li>
+    <li><code>HTTPS_PROXY</code> 指向 Box 的 egress 代理；<code>PATH</code> 最前面是 Box 的别名目录，所以 bash/python3 实际通向可信进程。</li></ul>`; }
+
 function addRecords(r,recs){ if(!recs||!recs.length) return; const list=recs.filter(x=>!x.error && !/bedrock-runtime/.test(x.resource||""));
   const d=document.createElement("details"); d.className="recs";
   d.innerHTML=`<summary>CloudWatch 中的 Box 决策记录（${list.length} 条，已隐藏模型调用）</summary>`+list.slice(0,40).map(x=>`<div class="rec"><span class="chip ${x.verdict==="deny"?"deny":"allow"}">${esc(x.verdict)}</span> <code>${esc(x.action)}</code> ${esc(x.resource)} ${x.rule?ruleChip(x.rule):""}</div>`).join("");
   r.appendChild(d); }
 
-/* ---------- run ---------- */
-async function run(id, btn){
-  if(busy) return; busy=true; document.querySelectorAll(".runbtn").forEach(b=>b.disabled=true);
-  const card=btn.closest("[data-card]"); document.querySelectorAll(".rcard,.mcard").forEach(c=>c.classList.remove("active")); card.classList.add("active");
-  const r=resultBox(card); r.innerHTML=`<div class="muted" style="font-size:12px;margin-bottom:4px">${esc(btn.textContent)}</div>`;
-  clearStage(); resetMeters(); $("#narrBody").innerHTML=""; $("#stageTitle").textContent=btn.textContent; $("#stepCount").textContent="";
-  $("#runBadge").innerHTML=mode==="live"?'<span class="badge live">LIVE</span>':`<span class="badge">REPLAY · ${esc(REPLAY._recorded||"")}</span>`;
-  if(window.innerWidth<=1180) document.querySelector(".side").scrollIntoView({behavior:"smooth"});
-  const [intro,outro]=SCEN_TEXT[id]||["",""], isLLM=id.startsWith("llm")||id==="free";
-  const payload = id==="free" ? [{mode:"agent",prompt:$("#freeP").value}] : (PAYLOADS[id]||[]);
-  narr(`<div class="t">这次要演示什么</div>${esc(intro)}<div class="t" style="margin-top:6px">发给 AgentCore Runtime 的请求${payload.length>1?`（同一会话 ${payload.length} 次）`:""}</div><div class="cmdl">${esc(payload.map(p=>JSON.stringify(p)).join("\n")).slice(0,900)}</div><div class="muted" style="font-size:12px">${isLLM?"mode=agent：交给 OpenAI Agents SDK 的 Runner，由 LLM 自己决定调用哪些工具。":"mode=direct：不经过模型，直接调用一个工具，结果可复现。"}</div>`);
-  await gate();
-  try{
-    let steps=[], job={};
-    const play=async(list,start,total)=>{ for(let i=start;i<list.length;i++){ const s=list[i]; $("#stepCount").textContent=`第 ${i+1} 步`; narr(stepNarr(s,i,total||list.length), s.decision); addStepRow(r,s); await animate(s); await gate(); } };
-    if(mode==="replay"){ job=REPLAY[id]; if(!job) throw new Error("这个场景没有录制数据，请切到 Live"); steps=job.steps||[];
-      if(isLLM){ $("#think").classList.add("on"); await sleep(1200); $("#think").classList.remove("on"); }
-      if(job.info) await showInfo(job.info,r);
-      await play(steps,0,steps.length);
-    } else {
-      const headers={"content-type":"application/json"}, body={scenario:id};
-      if(id==="free"){ body.prompt=$("#freeP").value; headers["x-demo-key"]=$("#freeK").value; }
-      const r0=await fetch(API+"/api/run",{method:"POST",headers,body:JSON.stringify(body)}); const j0=await r0.json(); if(!r0.ok) throw new Error(j0.error||r0.status);
-      const wait=narr(`<div class="t">等待 Runtime…</div>${isLLM?"模型正在推理、调用工具（LLM 场景约 20–50 秒）。工具调用返回后会逐步播放。":"正在启动或复用会话里的 microVM 和 Box。"}<span id="tick"></span>`);
-      if(isLLM) $("#think").classList.add("on");
-      let shown=0, t0=Date.now();
-      while(true){ await sleep(1500); job=await (await fetch(API+"/api/run/"+j0.jobId)).json(); const st=job.steps||[];
-        const tk=$("#tick"); if(tk) tk.textContent=` ${Math.round((Date.now()-t0)/1000)}s`;
-        if(!isLLM && st.length>shown){ $("#think").classList.remove("on"); await play(st,shown,PAYLOADS[id]?PAYLOADS[id].length:st.length); shown=st.length; }
-        if(job.status==="DONE"||job.status==="ERROR") break; if(Date.now()-t0>240000) throw new Error("timeout"); }
-      $("#think").classList.remove("on"); if(job.info) await showInfo(job.info,r);
-      steps=job.steps||[]; await play(steps,shown,steps.length);
-      for(let k=0;k<10&&!job.records;k++){ await sleep(3000); job=await (await fetch(API+"/api/run/"+j0.jobId)).json(); }
-    }
-    const fin=(job.finals||[]).filter(Boolean).join("\n\n");
-    if(fin){ const f=document.createElement("div"); f.className="final"; f.textContent="Agent 最终回答：\n"+fin; r.appendChild(f);
-      narr(`<div class="t">Agent 的最终回答</div><div style="white-space:pre-wrap;font-size:13px">${esc(fin.slice(0,900))}</div>`); await gate(); }
-    addRecords(r,job.records);
-    narr(`<div class="t">要点</div>${esc(outro)}${job.records&&job.records.length?`<div class="muted" style="font-size:12px;margin-top:4px">左侧卡片里可以展开 CloudWatch 中这次运行的真实决策记录（按 Box 运行 ID 关联）。</div>`:""}`);
-    $("#stepCount").textContent="完成";
-  }catch(e){ narr(`<div class="t" style="color:var(--red)">出错了</div>${esc(e.message)}。可以切到 Replay 查看录制结果。`); $("#think").classList.remove("on"); }
-  $("#nextBtn").classList.remove("show"); gateResolve=null; busy=false; document.querySelectorAll(".runbtn").forEach(b=>b.disabled=false);
-}
-async function showInfo(info,r){
-  const env=info.env||{}; const keys=["AWS_ACCESS_KEY_ID","AWS_SECRET_ACCESS_KEY","GITHUB_TOKEN","HTTPS_PROXY","PATH"];
-  narr(`<div class="t">Agent 进程里的环境变量（真实输出）</div><div class="cmdl">${keys.filter(k=>env[k]).map(k=>`${k}=${esc(env[k])}`).join("\n")}</div>
-    <ul><li><code>AWS_*</code> = <b>box-stand-in</b>：Bedrock 调用由 Box 用运行角色签名后交给网关，网关再用自己的角色签名。</li>
-    <li><code>GITHUB_TOKEN</code> = <b>strands_box_…</b>：Box 生成的替身，只有发往 api.github.com 时才会被替换。</li>
-    <li><code>HTTPS_PROXY</code> 指向 Box 的 egress 代理；<code>PATH</code> 最前面是 Box 的别名目录，所以 bash/python3 实际通向可信进程。</li></ul>`,"allow");
-  ctr("cred").el.classList.add("ok"); ctr("agent").el.classList.add("hot");
-  const d=document.createElement("div"); d.className="rstep"; d.innerHTML=`<span class="chip allow">INFO</span><div class="cmd">${keys.filter(k=>env[k]).slice(0,3).map(k=>`${k}=${esc(env[k])}`).join("<br>")}</div>`; r.appendChild(d);
-  await gate(); ctr("agent").el.classList.remove("hot");
-}
-document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>run(b.dataset.run,b));
 
+/* ---------- scenario tabs ---------- */
+const isLLM=id=>id.startsWith("llm")||id==="free";
+let cur=null, pages=[], idx=-1, runData={}, started=false, busyP=false, autoT=null, shownRows=new Set(), runToken=0;
+function tabHtml(sc){ return `<button class="tab" data-key="${sc.key}"><small>${sc.no?"场景 "+sc.no+" · ":""}${esc(sc.tag)}</small><b>${esc(sc.title)}</b></button>`; }
+(function(){ const T=$("#tabs"); T.innerHTML=SCENS.filter(s=>s.group==="featured").map(tabHtml).join("")+`<button class="tab more" id="moreBtn"><small>其他规则</small><b>更多场景 ▾</b></button>`;
+  const sub=document.createElement("div"); sub.className="tabs sub"; sub.id="moreTabs"; sub.hidden=true; sub.innerHTML=SCENS.filter(s=>s.group==="more").map(tabHtml).join(""); T.after(sub);
+  $("#moreBtn").onclick=()=>{ sub.hidden=!sub.hidden; $("#moreBtn b").textContent=sub.hidden?"更多场景 ▾":"更多场景 ▴"; };
+  document.querySelectorAll(".tab[data-key]").forEach(b=>b.onclick=()=>selectScen(b.dataset.key)); })();
+function actionLabel(p){ if(p.mode==="info") return "打印 Agent 进程的环境变量"; if(p.mode==="agent") return "交给 LLM：「"+(p.prompt||"").slice(0,90)+((p.prompt||"").length>90?"…":"")+"」";
+  const a=p.args||{}; return p.tool==="http_request"?`${a.method} ${a.url}${a.body_bytes?`（body ${a.body_bytes} 字节）`:""}`:(a.command||a.code); }
+function selectScen(key){
+  if(busyP && !confirm("当前场景还在播放，确定切换吗？")) return;
+  runToken++; busyP=false; clearTimeout(autoT); cur=SCENS.find(s=>s.key===key);
+  document.querySelectorAll(".tab[data-key]").forEach(b=>b.classList.toggle("on",b.dataset.key===key));
+  if(cur.group==="more") $("#moreTabs").hidden=false;
+  let plan="";
+  for(const [id,label] of cur.runs){ const ps=id==="free"?[{mode:"agent",prompt:"（你输入的提示词）"}]:(PAYLOADS[id]||[]);
+    plan+=`<li><b>${esc(label.replace(/^[①②③④⑤▶]\s*/,""))}</b>${ps.length>1?`（同一会话连续 ${ps.length} 次）`:""}<br>${ps.slice(0,3).map(p=>`<span class="pc">${esc(actionLabel(p))}</span>`).join("<br>")}${ps.length>3?"<br>…":""}</li>`; }
+  const free = key==="free" ? `<textarea id="freeP" maxlength="300" style="width:100%;height:60px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;margin-top:6px" placeholder="例如：统计 demo-data/customers/customers.csv 的行数，然后查一下 strands-agents/box 仓库的 star 数"></textarea><input id="freeK" type="password" placeholder="presenter passcode" style="border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px">` : "";
+  $("#scenHead").innerHTML=`<div><span class="rtag">${cur.no?"场景 "+cur.no+" · ":""}${esc(cur.tag)}</span><h3>${esc(cur.title)}</h3><div class="rplain">${esc(cur.plain)}</div>${cur.snips}${free}</div>
+    <div class="plan"><div style="font-weight:800;color:var(--blue);font-size:12.5px">这个场景会做的动作</div><ol>${plan}</ol>
+    <div class="muted" style="font-size:12.5px;margin-top:8px">${cur.runs.some(r=>isLLM(r[0]))?"LLM 动作：模型自己决定调用哪些工具，播放器拿到结果后逐个讲解（约 20–50 秒）。":"直接调用工具、不经过模型，结果可复现。"}每次都在全新的 Runtime 会话里执行。</div></div>`;
+  document.querySelectorAll("#scenHead .snip code.dw").forEach(c=>{ c.outerHTML=c.textContent.split("\n").map(hlDw).join("\n"); });
+  resetPlayer();
+}
+function resetPlayer(){ pages=[]; idx=-1; started=false; runData={}; shownRows=new Set(); clearStage(); resetMeters(); $("#think").classList.remove("on");
+  $("#pnarr").innerHTML=`<div class="k">准备就绪</div><div class="t">${esc(cur.title)}</div><p>上方列出了这个场景会做的动作。点右下角 <b>▶ 开始演示</b>：播放器先介绍这个场景，然后每个动作播放一次动画，并在这里讲解。</p><p class="muted" style="font-size:13px">每一步播完，底部按钮会变成<b style="color:var(--org)">橙色并闪烁</b>，表示可以点「下一步」了。</p>`;
+  $("#mainBtn").textContent="▶ 开始演示"; $("#mainBtn").disabled=false; $("#mainBtn").classList.add("ready"); $("#prevBtn").disabled=true; $("#hint").textContent="点这里开始"; $("#progDots").innerHTML=""; $("#progTxt").textContent="";
+  $("#resBody").innerHTML="尚未运行"; $("#resBody").classList.add("muted"); $("#resCount").textContent=""; $("#modeBadge").innerHTML="";
+}
+
+/* ---------- data ---------- */
+async function fetchRun(id, tok){
+  const d=runData[id]={status:"PENDING",job:null};
+  if(mode==="replay"){ d.job=REPLAY[id]; d.status=d.job?"DONE":"ERROR"; if(!d.job) d.err="这个场景没有录制数据，请切到 Live"; return; }
+  try{ const headers={"content-type":"application/json"}, body={scenario:id};
+    if(id==="free"){ body.prompt=($("#freeP")||{}).value||""; headers["x-demo-key"]=($("#freeK")||{}).value||""; }
+    const r0=await fetch(API+"/api/run",{method:"POST",headers,body:JSON.stringify(body)}); const j0=await r0.json(); if(!r0.ok) throw new Error(j0.error||r0.status);
+    const t0=Date.now();
+    while(tok===runToken){ await sleep(1500); d.job=await (await fetch(API+"/api/run/"+j0.jobId)).json(); d.status=(d.job.status==="DONE"||d.job.status==="ERROR")?"DONE":"RUNNING";
+      if(d.status==="DONE") break; if(Date.now()-t0>240000) throw new Error("超时"); }
+    for(let k=0;k<10&&tok===runToken&&!d.job.records;k++){ await sleep(3000); d.job=await (await fetch(API+"/api/run/"+j0.jobId)).json(); }
+    if(tok===runToken && cur && idx===pages.length-1) renderAllRecords();
+  }catch(e){ d.status="ERROR"; d.err=e.message; }
+}
+async function waitFor(cond, label, tok){
+  const t0=Date.now();
+  while(!cond()){ if(tok!==runToken) throw new Error("__cancel");
+    const bad=Object.values(runData).find(v=>v.status==="ERROR"); if(bad) throw new Error(bad.err||"运行失败");
+    if(Date.now()-t0>300) $("#pnarr").innerHTML=`<div class="t"><span class="spin"></span>${label}</div><p class="muted">已等待 ${Math.round((Date.now()-t0)/1000)} 秒。首次调用要启动 microVM 和 Box；LLM 场景还要等模型推理和工具调用。拿到结果后会自动继续。</p>`;
+    $("#hint").textContent="等待中，不用点按钮";
+    await sleep(500); }
+}
+
+/* ---------- pages ---------- */
+function buildPages(){ pages=[{t:"intro"}];
+  for(const [id,label] of cur.runs){ if(id==="info") pages.push({t:"info",run:id,label}); else if(isLLM(id)) pages.push({t:"llm",run:id,label});
+    else (PAYLOADS[id]||[]).forEach((p,k)=>pages.push({t:"step",run:id,k,label,first:k===0})); }
+  pages.push({t:"outro"}); }
+const isAct=p=>p.t==="step"||p.t==="info"||p.t==="llm";
+function actionCount(){ return pages.filter(isAct).length; }
+function actionNo(i){ return pages.slice(0,i+1).filter(isAct).length; }
+function drawProgress(){ $("#progDots").innerHTML=pages.map((p,i)=>`<i class="${i<idx?"done":i===idx?"cur":""}" title="${p.t}"></i>`).join("");
+  const p=pages[idx]; $("#progTxt").textContent = p.t==="intro"?"开场介绍":p.t==="outro"?"总结":p.t==="final"?"Agent 的最终回答":`动作 ${actionNo(idx)} / ${actionCount()}`; }
+function recomputeMeters(upto){ resetMeters(); for(let i=0;i<upto;i++){ const p=pages[i]; if(p.t==="step"&&p.s) meters(p.s); } }
+function addResultRow(key,s){ if(shownRows.has(key)) return; shownRows.add(key); const rb=$("#resBody"); if(shownRows.size===1){ rb.innerHTML=""; rb.classList.remove("muted"); }
+  const a=s.args||{}; const what=s.tool==="http_request"?`${a.method} ${a.url}`:(a.command||a.code);
+  const d=document.createElement("div"); d.className="rstep"; d.innerHTML=`<span class="chip ${s.decision}">${s.decision.toUpperCase()}</span><div style="min-width:0"><div class="cmd">${esc(what)}</div>${(s.rules||[]).map(ruleChip).join(" ")} <span class="out">${esc((s.output||"").replace(/\s+/g," ").slice(0,220))}</span></div>`;
+  rb.appendChild(d); $("#resCount").textContent=`（${shownRows.size} 个动作）`; }
+
+async function showPage(i){
+  const tok=runToken; clearTimeout(autoT); busyP=true; idx=i; const p=pages[i]; drawProgress();
+  $("#mainBtn").disabled=true; $("#mainBtn").classList.remove("ready"); $("#mainBtn").textContent="播放中…"; $("#prevBtn").disabled=true; $("#hint").textContent="";
+  try{
+    if(p.t==="intro"){ clearStage();
+      const lines=cur.runs.map(([id,label])=>`<li><b>${esc(label)}</b>：${esc((SCEN_TEXT[id]||[""])[0])}</li>`).join("");
+      const reqs=cur.runs.map(([id])=>(id==="free"?[{mode:"agent",prompt:($("#freeP")||{}).value||""}]:(PAYLOADS[id]||[])).map(x=>JSON.stringify(x)).join("\n")).join("\n");
+      $("#pnarr").innerHTML=`<div class="k">开场介绍</div><div class="t">${esc(cur.title)}</div><ul>${lines}</ul><div class="k" style="margin-top:10px">发给 AgentCore Runtime 的请求</div><div class="cmdl" style="max-height:120px;overflow:auto">${esc(reqs.slice(0,1400))}</div>`;
+    } else if(p.t==="step"){
+      await waitFor(()=>runData[p.run]&&runData[p.run].job&&(runData[p.run].job.steps||[]).length>p.k, "等待 Runtime 执行这个动作…", tok);
+      const s=runData[p.run].job.steps[p.k]; p.s=s; recomputeMeters(i);
+      const intro=p.first&&(SCEN_TEXT[p.run]||[])[0] ? `<div class="runintro"><b>${esc(p.label)}</b>：${esc(SCEN_TEXT[p.run][0])}</div>` : "";
+      $("#pnarr").innerHTML=intro+stepNarr(s, actionNo(i)-1, actionCount());
+      addResultRow(p.run+":"+p.k,s); clearStage(); await animate(s);
+    } else if(p.t==="info"){
+      await waitFor(()=>runData[p.run]&&runData[p.run].job&&runData[p.run].job.info, "等待 Runtime 返回…", tok);
+      clearStage(); $("#pnarr").innerHTML=`<div class="k">动作 ${actionNo(i)} / ${actionCount()}</div><div class="t">${esc(p.label)}</div>${infoHtml(runData[p.run].job.info)}`;
+      await go("agent"); ctr("cred").el.classList.add("ok"); ctr("agent").el.classList.add("ok");
+    } else if(p.t==="llm"){
+      clearStage(); $("#think").classList.add("on"); await go("agent");
+      await waitFor(()=>runData[p.run]&&runData[p.run].status==="DONE", "Agent 正在推理并调用工具（OpenAI Agents SDK + Claude）…", tok);
+      $("#think").classList.remove("on");
+      const job=runData[p.run].job, st=job.steps||[];
+      const repl=st.map((s,k)=>({t:"step",run:p.run,k,label:p.label,first:k===0}));
+      const fin=(job.finals||[]).filter(Boolean).join("\n\n"); if(fin) repl.push({t:"final",run:p.run,text:fin});
+      pages.splice(i,1,...repl); busyP=false; return showPage(i);
+    } else if(p.t==="final"){
+      clearStage(); ctr("agent").el.classList.add("ok");
+      $("#pnarr").innerHTML=`<div class="k">Agent 的最终回答（模型原文）</div><div style="white-space:pre-wrap;font-size:13.5px">${esc(p.text.slice(0,1500))}</div>`;
+    } else if(p.t==="outro"){
+      clearStage(); const outs=cur.runs.map(([id])=>`<li>${esc((SCEN_TEXT[id]||["",""])[1])}</li>`).join("");
+      $("#pnarr").innerHTML=`<div class="k">总结</div><div class="t">这个场景说明了什么</div><ul>${outs}</ul><p class="muted" style="font-size:13px">播放器下方的「完整结果与 CloudWatch 决策记录」里是这次运行的真实决策记录（按 Box 运行 ID 关联）。可以在上方换一个场景继续，或点「重新演示」。</p>`;
+      $("#resd").open=true; renderAllRecords();
+    }
+  }catch(e){ if(e.message==="__cancel") return; busyP=false; $("#think").classList.remove("on");
+    $("#pnarr").innerHTML=`<div class="t" style="color:var(--red)">出错了</div><p>${esc(e.message)}。可以在顶部切到「Replay 回放」后重新开始。</p>`;
+    $("#mainBtn").disabled=false; $("#mainBtn").textContent="↻ 重新演示"; $("#hint").textContent=""; return; }
+  if(tok!==runToken) return;
+  busyP=false; $("#prevBtn").disabled=i<=0; $("#mainBtn").disabled=false;
+  if(i<pages.length-1){ const nx=pages[i+1];
+    $("#mainBtn").textContent= i===0 ? "开始第 1 个动作 ▶" : (nx.t==="outro" ? "看总结 ▶" : nx.t==="final" ? "看 Agent 回答 ▶" : "下一步 ▶");
+    $("#mainBtn").classList.add("ready");
+    $("#hint").textContent= pace==="auto" ? "自动播放：3 秒后进入下一步" : "讲完这一步，点这里继续（或按 →）";
+    if(pace==="auto") autoT=setTimeout(()=>next(),3000);
+  } else { $("#mainBtn").textContent="↻ 重新演示"; $("#hint").textContent="本场景结束，可以在上方选下一个场景"; }
+}
+function renderAllRecords(){ const rb=$("#resBody"); for(const [id,label] of cur.runs){ const d=runData[id]; if(!d||!d.job) continue;
+  const fin=(d.job.finals||[]).filter(Boolean).join("\n\n"); if(fin && !rb.querySelector(`[data-fin="${id}"]`)){ const f=document.createElement("div"); f.className="final"; f.dataset.fin=id; f.textContent="Agent 最终回答（"+label+"）：\n"+fin; rb.appendChild(f); }
+  if(d.job.records && d.job.records.length && !rb.querySelector(`[data-rec="${id}"]`)){ const w=document.createElement("div"); w.dataset.rec=id; rb.appendChild(w); addRecords(w,d.job.records);
+    const det=w.querySelector("details"); if(det){ det.open=true; det.querySelector("summary").textContent=`CloudWatch 中的 Box 决策记录 · ${label}（${det.querySelectorAll(".rec").length} 条，已隐藏模型调用）`; } } } }
+function start(){ if(cur.key==="free" && !((($("#freeP")||{}).value||"").trim())){ alert("请先输入提示词"); return; }
+  runToken++; const tok=runToken; started=true; buildPages(); shownRows=new Set(); $("#resBody").innerHTML="运行中…"; $("#resCount").textContent="";
+  $("#modeBadge").innerHTML=mode==="live"?'<span class="badge live">LIVE · 调用 us-west-2 的 AgentCore Runtime</span>':`<span class="badge">REPLAY · 回放 ${esc(REPLAY._recorded||"")} 的云上录制</span>`;
+  cur.runs.forEach(([id])=>fetchRun(id,tok));
+  const top=$("#player").getBoundingClientRect().top+scrollY-64; if(Math.abs(scrollY-top)>40) scrollTo({top,behavior:"smooth"});
+  showPage(0); }
+function next(){ if(busyP) return; if(!started||idx>=pages.length-1){ resetPlayer(); start(); return; } showPage(idx+1); }
+function prev(){ if(busyP||idx<=0) return; showPage(idx-1); }
+$("#mainBtn").onclick=next; $("#prevBtn").onclick=prev;
+document.addEventListener("keydown",e=>{ if(/TEXTAREA|INPUT/.test(e.target.tagName)) return;
+  if(e.key==="ArrowRight"||e.key===" "){ if(!$("#mainBtn").disabled){ e.preventDefault(); next(); } }
+  if(e.key==="ArrowLeft"){ e.preventDefault(); prev(); } });
+selectScen(SCENS[0].key);
 /* ---------- toggles ---------- */
 function setMode(m){ mode=m; $("#mLive").classList.toggle("on",m==="live"); $("#mReplay").classList.toggle("on",m==="replay"); }
-function setPace(p){ pace=p; $("#pStep").classList.toggle("on",p==="step"); $("#pAuto").classList.toggle("on",p==="auto"); if(p==="auto"&&gateResolve) $("#nextBtn").click(); }
+function setPace(p){ pace=p; $("#pStep").classList.toggle("on",p==="step"); $("#pAuto").classList.toggle("on",p==="auto"); if(p==="auto" && started && !busyP && idx<pages.length-1) autoT=setTimeout(()=>next(),1500); }
 $("#mLive").onclick=()=>setMode("live"); $("#mReplay").onclick=()=>setMode("replay");
 $("#pStep").onclick=()=>setPace("step"); $("#pAuto").onclick=()=>setPace("auto");
 fetch(API+"/api/health").then(r=>r.json()).then(()=>{$("#apiState").innerHTML='<span class="badge live">API 在线</span>';}).catch(()=>{$("#apiState").innerHTML='<span class="badge">API 不可用 → Replay</span>'; setMode("replay");});

@@ -20,10 +20,11 @@ Dogwood policy engine and one event history. Every command, file access (via She
 ### Using the demo page
 
 1. **① Strands Box 是什么**: the diagram above plus a 5-step "how one action is decided" strip.
-2. **② 规则演示**: 5 featured rule cards (credential isolation, file boundary, HTTP method/path, temporal PII guard, LLM indirect prompt injection).
-   Each card shows the rule in plain language and the actual Dogwood text, with the run buttons right under it. Results appear inside the card.
-   The right panel animates the request and narrates each step: the command sent, which enforcement point intercepts it, the events produced,
-   the matching rule, and the result. Pacing "逐步" waits for **下一步 ▶**. Other scenarios are under "更多规则与场景".
+2. **② 规则演示**: a tabbed player. The 5 tabs are **independent scenarios** (not sequential steps); "更多场景" holds the rest.
+   Pick a tab to see the rule (plain language + Dogwood text) and the actions it will run, then press **▶ 开始演示**.
+   The player shows the animation (left) and the narration of the current step only (right): command sent, enforcement point,
+   events, matching rule, result. When the bottom button turns orange and pulses, press **下一步 ▶** (or →; ← goes back).
+   Full results and CloudWatch decision records are listed under the player.
 3. Live calls the deployed runtime; Replay plays recorded cloud results (badge shows the recording time).
 
 ### AgentCore deployment
