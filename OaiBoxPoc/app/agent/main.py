@@ -126,6 +126,7 @@ def http(method: str, url: str, body: str | None = None) -> dict:
     args = {"method": method.upper(), "url": url}
     if body:
         args["body"] = body[:200]
+        args["body_bytes"] = len(body.encode())
     try:
         # trust_env=True picks up HTTPS_PROXY (Box egress gateway) and SSL_CERT_FILE (Box CA).
         with httpx.Client(timeout=30, trust_env=True) as c:

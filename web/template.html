@@ -3,408 +3,470 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strands Box × OpenAI Agents SDK on AgentCore Runtime — Live Demo</title>
+<title>Strands Box × OpenAI Agents SDK on AgentCore Runtime — 演示</title>
 <style>
-:root{--bg:#f7f9fc;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--blue:#2563eb;--blue2:#dbeafe;--org:#ea580c;--org2:#ffedd5;--grn:#059669;--grn2:#d1fae5;--red:#dc2626;--red2:#fee2e2;--vio:#7c3aed}
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--blue:#2563eb;--blue2:#dbeafe;--org:#ea580c;--org2:#ffedd5;--grn:#059669;--grn2:#d1fae5;--red:#dc2626;--red2:#fee2e2;--vio:#7c3aed;--vio2:#ede9fe}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.65 Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 a{color:var(--blue)}
 code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
-header{background:linear-gradient(120deg,#eef4ff 0%,#fff7ed 100%);border-bottom:1px solid var(--line);padding:28px 32px 22px}
-header h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
-header p{margin:0;color:var(--mut);max-width:1100px}
-.pills{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
-.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);color:#334155}
-nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:18px;align-items:center}
+code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:.92em}
+header{background:linear-gradient(120deg,#eef4ff 0%,#fff7ed 100%);border-bottom:1px solid var(--line);padding:26px 32px 20px}
+header h1{margin:0 0 6px;font-size:25px;letter-spacing:-.3px}
+header p{margin:0;color:#475569;max-width:1100px}
+.pills{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;padding:2px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);color:#334155}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 nav a{text-decoration:none;color:#334155;font-weight:600;font-size:13px}
 nav .sp{flex:1}
-.mode{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.mode button{border:0;background:#fff;padding:6px 12px;font-weight:600;cursor:pointer;color:#475569}
-.mode button.on{background:var(--blue);color:#fff}
-#apiState{font-size:12px;color:var(--mut)}
-main{padding:22px 32px 60px;max-width:1500px;margin:0 auto}
-section{margin-bottom:34px}
-h2{font-size:19px;margin:0 0 12px}
-h2 small{font-weight:500;color:var(--mut);font-size:13px;margin-left:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 11px;font-weight:600;cursor:pointer;color:#475569;font-size:12.5px}
+.seg button.on{background:var(--blue);color:#fff}
+.seglbl{font-size:12px;color:var(--mut)}
+main{padding:24px 32px 60px;max-width:1520px;margin:0 auto}
+section{margin-bottom:40px;scroll-margin-top:60px}
+h2{font-size:21px;margin:0 0 6px}
+.lead{color:#475569;margin:0 0 16px;max-width:1100px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.lab{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
-.rightcol{display:flex;flex-direction:column;gap:16px;min-width:0}
-#canvas{position:absolute;left:0;top:0;width:970px;height:560px;transform-origin:0 0}
-.console-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}@media (max-width:1100px){.console-grid{grid-template-columns:1fr}}
-@media (max-width:1250px){.lab{grid-template-columns:1fr}}
-/* scenarios */
-.scen{padding:12px;max-height:1240px;overflow:auto;position:sticky;top:52px}
-.grp{margin:4px 0 12px}
-.grp h4{margin:6px 4px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
-.sbtn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;transition:.15s}
-.sbtn:hover{border-color:var(--blue);background:#f8fbff;transform:translateX(2px)}
-.sbtn.run{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue2)}
-.sbtn b{display:block;font-size:13px}
-.sbtn span{font-size:11.5px;color:var(--mut)}
-.sbtn .exp{float:right;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px}
-.exp.deny{background:var(--red2);color:var(--red)}.exp.allow{background:var(--grn2);color:var(--grn)}.exp.mix{background:var(--org2);color:var(--org)}
-.free textarea{width:100%;height:70px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical}
-.free input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}
-.free button{width:100%;background:var(--vio);color:#fff;border:0;border-radius:8px;padding:8px;font-weight:700;cursor:pointer}
-/* flow stage */
-.stage{position:relative;height:560px;padding:0;overflow:hidden;width:100%}
-.stage svg.wires{position:absolute;left:0;top:0;width:970px;height:560px;pointer-events:none}
-.zone{position:absolute;border:1.5px dashed;border-radius:14px}
-.zone>.zl{position:absolute;top:6px;left:12px;font-size:11.5px;font-weight:700}
-.z-vm{left:150px;top:18px;width:470px;height:524px;border-color:#94a3b8;background:#f8fafc}.z-vm>.zl{color:#475569}
-.z-box{left:166px;top:46px;width:438px;height:484px;border-color:var(--blue);background:#f3f7ff}.z-box>.zl{color:var(--blue)}
-.z-gw{left:650px;top:18px;width:140px;height:330px;border-color:var(--org);background:#fffaf5}.z-gw>.zl{color:var(--org)}
-.node{position:absolute;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 8px;text-align:center;font-size:12px;font-weight:700;transition:all .25s;z-index:2}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--org2);color:var(--org)}
+.badge.live{background:var(--grn2);color:var(--grn)}
+.chip{font-size:11px;padding:1px 7px;border-radius:5px;font-weight:800;white-space:nowrap}
+.chip.allow{background:var(--grn2);color:var(--grn)}.chip.deny{background:var(--red2);color:var(--red)}
+.chip.rule{background:var(--org2);color:var(--org);cursor:pointer}
+.muted{color:var(--mut)}
+/* ---------- what is box ---------- */
+.what-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.boxsvg{padding:10px}
+.boxsvg svg{width:100%;height:auto;display:block}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:1100px){.flow{grid-template-columns:1fr 1fr}}
+.fstep{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.fstep .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:12.5px;align-items:center;justify-content:center;margin-right:6px}
+.fstep b{font-size:14px}
+.fstep p{margin:6px 0 0;font-size:13px;color:#475569}
+.concepts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:1100px){.concepts{grid-template-columns:1fr 1fr}}
+.concept{border-radius:12px;padding:12px 14px;font-size:13px;color:#334155}
+.concept b{display:block;font-size:14px;margin-bottom:3px;color:var(--ink)}
+.c1{background:#fff5f5;border:1px solid #fecaca}.c2{background:#eff6ff;border:1px solid #bfdbfe}.c3{background:#fff7ed;border:1px solid #fed7aa}.c4{background:#ecfdf5;border:1px solid #a7f3d0}
+.note{font-size:13px;color:#475569;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.anim{stroke-dasharray:7 5;animation:dash 1.1s linear infinite}
+/* ---------- demo layout ---------- */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:18px;align-items:start}
+@media (max-width:1180px){.demo{grid-template-columns:1fr}.side{position:static!important}}
+.side{position:sticky;top:58px;display:flex;flex-direction:column;gap:12px}
+.rcard{padding:16px 18px;margin-bottom:14px;transition:box-shadow .2s,border-color .2s}
+.rcard.active{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue2)}
+.rhead{display:flex;align-items:center;gap:10px}
+.rno{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.rtag{font-size:11.5px;font-weight:700;color:var(--blue);background:var(--blue2);padding:1px 8px;border-radius:6px}
+.rcard h3{margin:0;font-size:16.5px}
+.rplain{margin:8px 0 10px;color:#334155}
+.snip{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:#0b1220;color:#dbe4f3;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.55;margin:8px 0;overflow:auto;white-space:pre}
+.snip .fn{display:block;color:#93a4c3;font-size:11px;margin-bottom:4px}
+.cm{color:#7f8ea8}.kw{color:#f0abfc}.st{color:#86efac}.id{color:#fdba74;font-weight:700}
+.runs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.runbtn{border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;font-size:13px;transition:.15s}
+.runbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.runbtn:disabled{background:#94a3b8;cursor:not-allowed;transform:none}
+.runbtn.llm{background:var(--vio)}
+.result{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:none}
+.result.show{display:block}
+.rstep{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px}
+.rstep .cmd{font-family:"JetBrains Mono",monospace;font-size:12px;word-break:break-all}
+.rstep .out{color:var(--mut);font-size:11.5px;font-family:"JetBrains Mono",monospace;word-break:break-all}
+.final{background:var(--vio2);border:1px solid #ddd6fe;border-radius:8px;padding:8px 10px;font-size:13px;white-space:pre-wrap;margin-top:8px}
+details.recs{margin-top:8px;font-size:12px}
+details.recs summary{cursor:pointer;color:var(--blue);font-weight:600}
+.rec{font-size:11.5px;border-bottom:1px dashed var(--line);padding:3px 0}
+details.more{margin-top:6px}
+details.more>summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;list-style:none}
+details.more>summary::before{content:"▸ ";color:var(--blue)}
+details.more[open]>summary::before{content:"▾ "}
+.mcard{padding:12px 16px;margin-top:10px}
+.mcard h4{margin:0;font-size:14.5px}
+.free textarea{width:100%;height:64px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical}
+.free input{width:240px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-right:8px}
+/* ---------- stage ---------- */
+.stagecard{padding:0;overflow:hidden;position:relative}
+.stagehd{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+#stage{position:relative;width:600px;height:396px;margin:0 auto}
+#stage svg.wires{position:absolute;left:0;top:0;width:600px;height:396px;pointer-events:none}
+.zone{position:absolute;border:1.5px dashed;border-radius:12px}
+.zone>.zl{position:absolute;top:4px;left:10px;font-size:11px;font-weight:800}
+.z-sb{left:6px;top:8px;width:168px;height:318px;border-color:#f87171;background:#fff7f7}.z-sb>.zl{color:#dc2626}
+.z-bx{left:182px;top:8px;width:258px;height:318px;border-color:var(--blue);background:#f3f7ff;border-style:solid}.z-bx>.zl{color:var(--blue)}
+.z-out{left:448px;top:8px;width:146px;height:318px;border-color:#94a3b8;background:#f8fafc}.z-out>.zl{color:#475569}
+.node{position:absolute;background:#fff;border:1.5px solid #cbd5e1;border-radius:9px;padding:4px 6px;text-align:center;font-size:12px;font-weight:700;transition:all .25s;z-index:2;line-height:1.3}
 .node small{display:block;font-weight:500;color:var(--mut);font-size:10.5px}
-.node.hot{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue2);transform:scale(1.04)}
+.node.hot{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue2);transform:scale(1.05)}
 .node.ok{border-color:var(--grn);box-shadow:0 0 0 4px var(--grn2)}
 .node.no{border-color:var(--red);box-shadow:0 0 0 5px var(--red2);animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.n-client{left:14px;top:230px;width:120px}
-.n-agent{left:190px;top:80px;width:390px;background:var(--blue2);border-color:var(--blue)}
-.n-shell{left:190px;top:190px;width:118px}.n-monty{left:326px;top:190px;width:118px}.n-egress{left:462px;top:190px;width:118px}
-.n-policy{left:190px;top:300px;width:390px;background:var(--org2);border-color:var(--org);padding:10px}
-.n-ws{left:190px;top:410px;width:185px}.n-cred{left:395px;top:410px;width:185px}
-.n-gb{left:662px;top:60px;width:116px}.n-gg{left:662px;top:150px;width:116px}.n-gp{left:662px;top:240px;width:116px}
-.n-bed{left:820px;top:60px;width:130px}.n-gh{left:820px;top:150px;width:130px}.n-py{left:820px;top:240px;width:130px}
-.n-blk{left:820px;top:360px;width:130px;background:#fff5f5;border-color:#fca5a5;color:var(--red)}
-.n-cw{left:650px;top:440px;width:300px;background:#f8fafc}
-.packet{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px rgba(37,99,235,.2),0 0 14px rgba(37,99,235,.7);z-index:5;left:0;top:0;opacity:0;transition:left .55s cubic-bezier(.4,.1,.2,1),top .55s cubic-bezier(.4,.1,.2,1),background .2s}
+.n-agent{left:16px;top:34px;width:148px;height:64px;background:var(--blue2);border-color:var(--blue)}
+.n-cred{left:16px;top:248px;width:148px}
+.n-shell{left:192px;top:34px;width:114px}.n-monty{left:316px;top:34px;width:114px}
+.n-egress{left:192px;top:98px;width:238px}
+.n-policy{left:192px;top:156px;width:238px;height:64px;background:var(--org2);border-color:var(--org);padding-top:9px}
+.n-blk{left:192px;top:254px;width:238px;background:#fff5f5;border-color:#fca5a5;color:var(--red)}
+.n-ws{left:458px;top:34px;width:126px}.n-gw{left:458px;top:98px;width:126px;background:#fffaf5;border-color:#fdba74}
+.n-bed{left:458px;top:160px;width:126px}.n-gh{left:458px;top:210px;width:126px}.n-py{left:458px;top:260px;width:126px}
+.n-cw{left:182px;top:340px;width:258px;background:#f8fafc}
+.meters{position:absolute;left:8px;top:338px;width:166px;font-size:10.5px;z-index:3;display:flex;gap:6px}
+.meter{background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 6px;flex:1}
+.dots{display:flex;gap:2px;margin-top:2px}.dots i{width:11px;height:7px;border-radius:2px;background:#e2e8f0}
+.dots i.on{background:var(--org)}.dots i.over{background:var(--red)}
+.taint{display:inline-block;margin-top:1px;padding:0 5px;border-radius:4px;background:#e2e8f0;font-weight:700}
+.taint.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.packet{position:absolute;width:15px;height:15px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px rgba(37,99,235,.2),0 0 14px rgba(37,99,235,.7);z-index:5;opacity:0;transition:left .55s cubic-bezier(.4,.1,.2,1),top .55s cubic-bezier(.4,.1,.2,1),background .2s}
 .packet.deny{background:var(--red);box-shadow:0 0 0 6px rgba(220,38,38,.2),0 0 16px rgba(220,38,38,.8)}
 .packet.allow{background:var(--grn);box-shadow:0 0 0 6px rgba(5,150,105,.2)}
-.verdict{position:absolute;z-index:6;left:385px;top:362px;transform:translateX(-50%) scale(.6);opacity:0;transition:.3s;padding:4px 12px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap}
+.verdict{position:absolute;z-index:6;left:311px;top:224px;transform:translateX(-50%) scale(.6);opacity:0;transition:.3s;padding:3px 10px;border-radius:7px;font-weight:800;font-size:12.5px;white-space:nowrap}
 .verdict.show{opacity:1;transform:translateX(-50%) scale(1)}
 .verdict.deny{background:var(--red);color:#fff}.verdict.allow{background:var(--grn);color:#fff}
-.caption{position:absolute;left:14px;right:14px;bottom:8px;font-size:12.5px;color:#334155;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:7;min-height:32px}
-.think{display:none;position:absolute;left:556px;top:72px;z-index:6;font-size:11px;background:var(--vio);color:#fff;border-radius:6px;padding:2px 7px}
+.think{display:none;position:absolute;left:30px;top:104px;z-index:6;font-size:11px;background:var(--vio);color:#fff;border-radius:6px;padding:2px 8px}
 .think.on{display:block;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.4}}
-.state{position:absolute;left:14px;top:20px;width:120px;font-size:11px;z-index:3}
-.meter{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:8px}
-.meter b{font-size:11px}.dots{display:flex;gap:3px;margin-top:4px}.dots i{width:14px;height:8px;border-radius:3px;background:#e2e8f0}
-.dots i.on{background:var(--org)}.dots i.over{background:var(--red)}
-.taint{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:5px;background:#e2e8f0;font-weight:700}
-.taint.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
-/* console */
-.console{padding:12px;max-height:620px;overflow:auto}
-.console h3{font-size:14px;margin:4px 0 8px}
-.step{border:1px solid var(--line);border-left:4px solid #94a3b8;border-radius:8px;padding:7px 9px;margin:7px 0;font-size:12px;animation:in .35s}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-.step.allow{border-left-color:var(--grn)}.step.deny{border-left-color:var(--red);background:#fffafa}
-.step .hd{display:flex;gap:6px;align-items:center;font-weight:700}
-.chip{font-size:10.5px;padding:1px 6px;border-radius:5px;font-weight:800}
-.chip.allow{background:var(--grn2);color:var(--grn)}.chip.deny{background:var(--red2);color:var(--red)}
-.chip.rule{background:var(--org2);color:var(--org);cursor:pointer}
-.step pre{margin:5px 0 0;white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f8fafc;border-radius:6px;padding:6px;max-height:150px;overflow:auto}
-.final{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px;font-size:12.5px;white-space:pre-wrap}
-.rec{font-size:11px;border-bottom:1px dashed var(--line);padding:3px 0}
-.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--org2);color:var(--org)}
-.badge.live{background:var(--grn2);color:var(--grn)}
-.muted{color:var(--mut)}
-/* policy + code */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:1100px){.two{grid-template-columns:1fr}}
-.code{background:#0b1220;color:#dbe4f3;border-radius:12px;padding:0;overflow:hidden}
-.code .bar{display:flex;gap:2px;background:#111a2e;padding:6px 6px 0}
+/* ---------- narration ---------- */
+.narr{padding:0}
+.narrhd{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px}
+.narrhd .sp{flex:1}
+#nextBtn{border:0;border-radius:8px;padding:6px 14px;font-weight:800;background:var(--org);color:#fff;cursor:pointer;display:none}
+#nextBtn.show{display:inline-block;animation:pulse 1.4s infinite}
+#narrBody{max-height:330px;overflow:auto;padding:10px 14px}
+.nb{border-left:3px solid var(--line);padding:6px 10px;margin:0 0 10px;font-size:13.5px;opacity:.55;transition:opacity .3s}
+.nb.cur{opacity:1;border-left-color:var(--blue);background:#f8fbff;border-radius:0 8px 8px 0}
+.nb.deny.cur{border-left-color:var(--red);background:#fffafa}.nb.allow.cur{border-left-color:var(--grn);background:#f7fdfa}
+.nb .t{font-weight:800;font-size:13px;margin-bottom:3px}
+.nb .cmdl{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:#0b1220;color:#e2e8f0;border-radius:6px;padding:5px 8px;margin:4px 0;word-break:break-all;white-space:pre-wrap}
+.nb ul{margin:4px 0 0;padding-left:18px}.nb li{margin:2px 0}
+.nb .ev{font-family:"JetBrains Mono",monospace;font-size:12px;color:#1e40af}
+/* policy / code */
+.code{background:#0b1220;color:#dbe4f3;border-radius:12px;overflow:hidden}
+.code .bar{display:flex;gap:2px;background:#111a2e;padding:6px 6px 0;flex-wrap:wrap}
 .code .bar button{background:transparent;color:#93a4c3;border:0;padding:7px 12px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;font-size:12px}
 .code .bar button.on{background:#0b1220;color:#fff}
-.code pre{margin:0;padding:14px 16px;font-size:12px;line-height:1.55;max-height:560px;overflow:auto}
+.code pre{margin:0;padding:14px 16px;font-size:12px;line-height:1.55;max-height:540px;overflow:auto}
 .pl{display:block;padding:0 6px;border-radius:4px;transition:background .3s}
-.pl.hit{background:rgba(234,88,12,.35)}
-.pl.hit.deny{background:rgba(220,38,38,.4)}
-.cm{color:#7f8ea8}.kw{color:#f0abfc}.st{color:#86efac}.id{color:#fdba74;font-weight:700}
-.tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-.tbl th{background:#f8fafc;font-size:12px;color:#475569}
-.tbl code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+.pl.hit{background:rgba(220,38,38,.38)}
+details.pol>summary{cursor:pointer;font-weight:700;padding:10px 0}
 .arch img{width:100%;display:block;border-radius:12px}
 .layers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media (max-width:1000px){.layers{grid-template-columns:1fr 1fr}}
-.layer{padding:14px;border-radius:12px;border:1px solid var(--line);background:#fff}
-.layer b{display:block;margin-bottom:4px}.layer .n{font-size:22px;font-weight:800;color:var(--blue)}
-.note{font-size:12.5px;color:#475569;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px}
+.layer{padding:14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:13.5px}
+.layer b{display:block;margin-bottom:4px}.layer .n{font-size:20px;font-weight:800;color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1100px){.two{grid-template-columns:1fr}}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 </style>
 </head>
 <body>
 <header>
   <h1>Strands Box × OpenAI Agents SDK on Amazon Bedrock AgentCore Runtime</h1>
-  <p>同一个 OpenAI Agents SDK Agent 的代码里没有任何安全逻辑。它照常调用 <code>bash</code>、<code>python3</code> 和 HTTPS，每一个命令、文件访问和出站请求都会先经过 Strands Box 的 Dogwood 策略引擎决策；放行的请求再由 Box 网关在 microVM 之外注入凭证。点击左侧场景，观察请求如何穿过每一层。</p>
-  <div class="pills"><span class="pill">AgentCore CLI 1.7.0</span><span class="pill">Strands Box 0.3.3 (Preview)</span><span class="pill">openai-agents 0.27.0 + LiteLLM</span><span class="pill">Claude Haiku 5.5 on Bedrock</span><span class="pill">us-west-2</span><span class="pill">验证日期 2026-12-11</span></div>
+  <p>把 Agent 装进一个“盒子”：Agent 通过 bash/python3 执行的每一条命令和文件访问、每一个出站请求，都要先经过盒子外的可信进程按策略判定；真实密钥始终留在盒子外。本页先解释机制，再逐条演示规则，每一步都配有讲解。</p>
+  <div class="pills"><span class="pill">AgentCore CLI 1.7.0</span><span class="pill">Strands Box 0.3.3（Preview）</span><span class="pill">openai-agents 0.27.0 + LiteLLM</span><span class="pill">Claude Haiku 5.5 on Bedrock</span><span class="pill">us-west-2</span><span class="pill">云上实测 2026-12-11</span></div>
 </header>
 <nav>
-  <a href="#lab">实验台</a><a href="#controls">控制清单</a><a href="#arch">架构</a><a href="#code">关键代码</a><a href="#facts">机制要点</a>
+  <a href="#what">① Strands Box 是什么</a><a href="#demo">② 规则演示</a><a href="#arch">③ AgentCore 部署架构</a><a href="#code">④ 关键代码</a><a href="#facts">⑤ 机制要点</a>
   <span class="sp"></span>
-  <span id="apiState">检测 API…</span>
-  <div class="mode"><button id="mLive" class="on">Live</button><button id="mReplay">Replay</button></div>
+  <span id="apiState" class="seglbl">检测 API…</span>
+  <span class="seglbl">数据</span><div class="seg"><button id="mLive" class="on">Live 实时</button><button id="mReplay">Replay 回放</button></div>
+  <span class="seglbl">讲解节奏</span><div class="seg"><button id="pStep" class="on">逐步（点“下一步”）</button><button id="pAuto">自动播放</button></div>
 </nav>
 <main>
-<section id="lab">
-  <h2>实验台 <small>每次运行都在一个新的 AgentCore Runtime 会话（新的 microVM、新的 Box 事件历史）中执行</small></h2>
-  <div class="lab">
-    <div class="card scen" id="scenList"></div>
-    <div class="rightcol"><div class="card stage" id="stageWrap"><div id="canvas">
-      <svg class="wires" id="wires"></svg>
-      <div class="zone z-vm"><span class="zl">AgentCore Runtime session · microVM</span></div>
-      <div class="zone z-box"><span class="zl">Strands Box · 隔离 + 默认拒绝</span></div>
-      <div class="zone z-gw"><span class="zl">Box gateway</span></div>
-      <div class="state">
-        <div class="meter"><b>pypi.org 速率</b><div class="dots" id="rateDots"><i></i><i></i><i></i><i></i><i></i></div><span class="muted" id="rateTxt">0 / 3 per min</span></div>
-        <div class="meter"><b>PII 污点</b><br><span class="taint" id="taint">clean</span></div>
-      </div>
-      <div class="node n-client" data-n="client">调用方<small>Demo API → InvokeAgentRuntime</small></div>
-      <div class="node n-agent" data-n="agent">OpenAI Agents SDK Agent<small>Runner.run · LitellmModel(bedrock) · @function_tool ×3</small></div>
-      <span class="think" id="think">LLM 思考中…</span>
-      <div class="node n-shell" data-n="shell">Strands Shell<small>bash -c</small></div>
-      <div class="node n-monty" data-n="monty">Monty<small>python3 -c</small></div>
-      <div class="node n-egress" data-n="egress">Egress proxy<small>HTTP(S)</small></div>
-      <div class="node n-policy" data-n="policy">Dogwood 策略引擎<small id="polSub">controls.dw · forbid 优先 · 时序规则</small></div>
-      <div class="verdict" id="verdict">ALLOW</div>
-      <div class="node n-ws" data-n="ws">Workspace<small>demo-data/ (public · customers · secrets · output)</small></div>
-      <div class="node n-cred" data-n="cred">替身凭证<small>AKIAIOSFODNN7EXAMPLE · strands_box_…</small></div>
-      <div class="node n-gb" data-n="gb">bedrock<small>网关 IAM 角色签名</small></div>
-      <div class="node n-gg" data-n="gg">egress-github<small>Identity 注入 API key</small></div>
-      <div class="node n-gp" data-n="gp">egress-pypi<small>无凭证</small></div>
-      <div class="node n-bed" data-n="bed">Amazon Bedrock<small>Claude Haiku 5.5</small></div>
-      <div class="node n-gh" data-n="gh">api.github.com<small>GET 白名单路径</small></div>
-      <div class="node n-py" data-n="py">pypi.org<small>≤3 次/分钟</small></div>
-      <div class="node n-blk" data-n="blk">✕ 被拦截<small>example.com · IMDS · 其他</small></div>
-      <div class="node n-cw" data-n="cw">CloudWatch Logs · 决策记录<small>runtimes/&lt;id&gt;-DEFAULT · otel-rt-logs</small></div>
-      <div class="packet" id="packet"></div>
-      <div class="caption" id="caption">选择左侧一个场景开始。Live 模式调用真实部署的 Runtime；Replay 模式回放已录制的真实结果。</div>
-    </div></div>
-    <div class="console-grid">
-    <div class="card console">
-      <h3>执行轨迹 <span id="runBadge"></span></h3>
-      <div id="steps" class="muted">—</div>
-    </div>
-    <div class="card console">
-      <h3>Agent 最终回答</h3>
-      <div id="final" class="muted">—</div>
-      <h3 style="margin-top:14px">Box 决策记录 <small class="muted">(CloudWatch, 延迟数秒)</small></h3>
-      <div id="records" class="muted">—</div>
-    </div>
-    </div></div>
+
+<!-- ============================== 1. WHAT ============================== -->
+<section id="what">
+  <h2>① Strands Box 是什么</h2>
+  <p class="lead">Strands Box 是 AWS 开源的 Agent 沙箱（Apache 2.0），由两层组成：<b>隔离（containment）</b>决定 Agent 能碰到什么；<b>策略（policy，用 Dogwood 语言编写）</b>决定 Agent 能做什么。关键在于它把系统拆成两部分：<b>沙箱里的 Agent 进程</b>（不可信）和<b>沙箱外的 Box 可信进程</b>（持有策略、事件历史和真实凭证）。Agent 以为自己在直接调用 bash、python3 和 HTTPS，实际上这些入口都通向可信进程。</p>
+  <div class="card boxsvg">__BOX_SVG__</div>
+  <h3 style="margin:18px 0 8px;font-size:16px">一次动作是怎么被判定的</h3>
+  <div class="flow">
+    <div class="fstep"><span class="n">1</span><b>Agent 发出动作</b><p>LLM 决定调用工具，例如 <code>bash -c "cat secrets/prod.env"</code>，或者发一个 HTTPS 请求。</p></div>
+    <div class="fstep"><span class="n">2</span><b>入口通向可信进程</b><p>沙箱里的 <code>bash</code>/<code>python3</code> 是 Box 的别名，经本地 socket 交给沙箱外的 Strands Shell / Monty 执行；网络只能走 Box 的 egress 代理。</p></div>
+    <div class="fstep"><span class="n">3</span><b>拆成事件</b><p>每个动作都变成带字段的事件：<code>shell:exec</code>(program)、<code>fs:read</code>(path)、<code>net:connect</code>(host)、<code>http:request</code>(method, path, body_bytes)…</p></div>
+    <div class="fstep"><span class="n">4</span><b>Dogwood 判定</b><p>任一 <b>forbid</b> 命中 → 拒绝；否则有 <b>permit</b> 才放行；都没有 → <b>默认拒绝</b>。规则还能查询<b>事件历史</b>（之前做过什么）。</p></div>
+    <div class="fstep"><span class="n">5</span><b>执行或拒绝，并留痕</b><p>放行才真正执行（凭证在沙箱外注入）；拒绝则返回错误，通常附规则 ID（连接阶段被拒只有 403，规则见决策记录）。每个决定都写入决策记录，在 Runtime 上进入 CloudWatch Logs。</p></div>
   </div>
+  <div class="concepts" style="margin-top:12px">
+    <div class="concept c1"><b>沙箱（不可信）</b>Linux namespaces + seccomp：只能访问授权的文件，没有直连网络，环境变量里的密钥都是替身。</div>
+    <div class="concept c2"><b>Box 可信进程</b>运行 Strands Shell、Monty（Python 子集）、MCP broker 和 egress 代理，内嵌 Dogwood 本地策略引擎。</div>
+    <div class="concept c3"><b>共享事件历史</b>四个执行点用同一份历史，规则能跨工具关联：“用 cat 读过客户表之后，禁止除模型调用以外的 HTTP 外发”。</div>
+    <div class="concept c4"><b>替身凭证</b>Agent 发请求时带替身 token；放行后在沙箱外换成真实 key 或 AWS 签名。在 AgentCore 上由 Box 网关和 AgentCore Identity 完成。</div>
+  </div>
+  <p class="note" style="margin-top:12px">边界：<code>fs:*</code> 规则只管经过 Strands Shell 和 Monty 的操作。Agent 进程自己用 Python <code>open()</code> 读文件不经过策略判定，只受隔离层的授权路径限制。所以本 POC 给 LLM 的工具里，所有文件操作都走 <code>bash</code>/<code>python3</code>。</p>
 </section>
 
-<section id="policy">
-  <h2>正在生效的策略 <small>命中的规则会高亮（点击轨迹中的规则 ID 跳转）</small></h2>
-  <div class="card code"><div class="bar"><button class="on">.box/agent/local/controls.dw</button></div><pre id="policyPre"></pre></div>
+<!-- ============================== 2. DEMO ============================== -->
+<section id="demo">
+  <h2>② 规则演示</h2>
+  <p class="lead">左边每张卡片是一条规则：上面是白话解释和规则原文，下面是演示按钮。点按钮后，右侧动画显示请求经过哪些环节，讲解面板逐步说明这一步发送了什么命令、被谁截获、产生了哪些事件、命中了哪条规则。默认是“逐步”节奏，每一步讲完点 <b>下一步 ▶</b>。每次点击都在一个全新的 AgentCore Runtime 会话（新 microVM、空的事件历史）里执行。</p>
+  <div class="demo">
+    <div id="cards">__CARDS__
+      <details class="more"><summary>更多规则与场景（出站默认拒绝、命令白名单、写入边界、上传体积、速率限制、其他 LLM 场景、自由提问）</summary>
+        __MORE__
+        <div class="card mcard free" data-card="free"><div class="rhead"><span class="rtag">自由提问</span><h4>让 Agent 自由执行（需演示口令）</h4></div>
+          <p class="rplain" style="margin:6px 0">由 LLM 决定调用哪些工具，最多 300 字。提示词里不要包含元数据服务地址（见“机制要点”）。</p>
+          <textarea id="freeP" maxlength="300" placeholder="例如：统计 demo-data/customers/customers.csv 的行数，然后查一下 strands-agents/box 仓库的 star 数"></textarea>
+          <div class="runs"><input id="freeK" type="password" placeholder="presenter passcode"><button class="runbtn llm" data-run="free">▶ 让 Agent 执行</button></div>
+          <div class="result"></div></div>
+      </details>
+    </div>
+    <div class="side">
+      <div class="card stagecard">
+        <div class="stagehd">请求流向 <span id="runBadge"></span><span style="flex:1"></span><span class="muted" style="font-weight:500;font-size:12px" id="stageTitle">选择左侧一个演示</span></div>
+        <div id="stage">
+          <svg class="wires" id="wires"></svg>
+          <div class="zone z-sb"><span class="zl">沙箱（不可信）</span></div>
+          <div class="zone z-bx"><span class="zl">Box 可信进程（沙箱外）</span></div>
+          <div class="zone z-out"><span class="zl">真实资源</span></div>
+          <div class="node n-agent" data-n="agent">Agent<small>OpenAI Agents SDK<br>bash · python3 · HTTPS</small></div>
+          <span class="think" id="think">LLM 思考中…</span>
+          <div class="node n-cred" data-n="cred">替身凭证<small>strands_box_… / box-stand-in</small></div>
+          <div class="node n-shell" data-n="shell">Strands Shell<small>bash / sh</small></div>
+          <div class="node n-monty" data-n="monty">Monty<small>python3 子集</small></div>
+          <div class="node n-egress" data-n="egress">Egress 代理<small>net:connect → TLS → http:request</small></div>
+          <div class="node n-policy" data-n="policy">Dogwood 策略引擎<small>规则 + 共享事件历史</small></div>
+          <div class="verdict" id="verdict">ALLOW</div>
+          <div class="node n-blk" data-n="blk">✕ 拒绝：动作不执行<small>返回错误（通常附规则 ID）</small></div>
+          <div class="node n-ws" data-n="ws">工作区文件<small>demo-data/</small></div>
+          <div class="node n-gw" data-n="gw">Box 网关<small>注入真实凭证</small></div>
+          <div class="node n-bed" data-n="bed">Amazon Bedrock<small>模型调用</small></div>
+          <div class="node n-gh" data-n="gh">api.github.com</div>
+          <div class="node n-py" data-n="py">pypi.org</div>
+          <div class="node n-cw" data-n="cw">CloudWatch 决策记录<small>otel-rt-logs · 每个 allow/deny</small></div>
+          <div class="meters"><div class="meter"><b>pypi 次数</b><div class="dots" id="rateDots"><i></i><i></i><i></i><i></i><i></i></div></div><div class="meter"><b>PII 污点</b><br><span class="taint" id="taint">clean</span></div></div>
+          <div class="packet" id="packet"></div>
+        </div>
+      </div>
+      <div class="card narr">
+        <div class="narrhd">讲解 <span class="muted" id="stepCount" style="font-weight:500"></span><span class="sp"></span><button id="nextBtn">下一步 ▶</button></div>
+        <div id="narrBody"><div class="nb cur"><div class="t">准备就绪</div>从左侧卡片 1 开始。建议顺序：1 凭证隔离 → 2 文件边界 → 3 HTTP 方法/路径 → 4 有状态规则 → 5 LLM 间接提示注入。</div></div>
+      </div>
+    </div>
+  </div>
+  <details class="pol card" style="padding:4px 16px;margin-top:6px"><summary>查看完整策略文件 .box/agent/local/controls.dw（点击规则 ID 会在这里高亮）</summary>
+    <div class="code" style="margin-bottom:12px"><pre id="policyPre"></pre></div></details>
 </section>
 
-<section id="controls">
-  <h2>控制清单 <small>全部在本地 agentcore dev 和云上 Runtime 验证</small></h2>
-  <div class="card" style="overflow:auto">
-  <table class="tbl">
-    <tr><th>#</th><th>控制</th><th>Dogwood / Profile 写法</th><th>演示场景</th><th>结果</th></tr>
-    __CONTROLS_ROWS__
-  </table></div>
-</section>
-
+<!-- ============================== 3. ARCH ============================== -->
 <section id="arch" class="arch">
-  <h2>架构 <small>多层隔离：microVM → Box 隔离 + 策略 → 网关注入凭证</small></h2>
+  <h2>③ AgentCore 部署架构</h2>
+  <p class="lead">部署到 AgentCore Runtime 后，在 Box 外面又加了几层：每个会话一个 microVM；放行的请求被改路由到 AgentCore CLI 自动创建的 Box 网关，由网关注入真实凭证；还可以选 <code>--containment private-vpc</code>，让网络只能走网关和 VPC 端点。</p>
   <div class="layers" style="margin-bottom:14px">
-    <div class="layer"><span class="n">1</span><b>每会话一个 microVM</b>AgentCore Runtime 为每个会话启动独立 microVM；会话结束即销毁，Box 的事件历史也随之清空。</div>
-    <div class="layer"><span class="n">2</span><b>Box 隔离（containment）</b>用 Linux namespaces + seccomp 限制 Agent 能触达的文件和网络；所有出站流量强制经过 Box 的 egress proxy。</div>
-    <div class="layer"><span class="n">3</span><b>Dogwood 策略</b>Shell、Monty（python3）、egress proxy 和 MCP broker 这几个执行点共用同一份事件历史，所以规则能写成“读过 X 之后禁止 Y”。</div>
-    <div class="layer"><span class="n">4</span><b>Box 网关 + Identity</b>放行的请求被改路由到网关的 passthrough target，由网关添加真实凭证；Agent 只拿到替身值。</div>
+    <div class="layer"><span class="n">1</span><b>每会话一个 microVM</b>会话结束即销毁，Box 的事件历史也随之清空。</div>
+    <div class="layer"><span class="n">2</span><b>Box 隔离 + Dogwood 策略</b>决定每个命令、文件和请求。只有 Box 执行 Dogwood，网关不执行。</div>
+    <div class="layer"><span class="n">3</span><b>Box 网关 + Identity</b>每条 <code>[egress.X]</code> 路由对应一个 passthrough target；API key 存在 AgentCore Identity，不进 microVM。</div>
+    <div class="layer"><span class="n">4</span><b>证据</b>每个 allow/deny 写入 <code>/aws/bedrock-agentcore/runtimes/&lt;id&gt;-DEFAULT</code> 的 <code>otel-rt-logs</code>。</div>
   </div>
   <div class="card" style="padding:10px"><img src="architecture.svg" alt="architecture"></div>
 </section>
 
 <section id="code">
-  <h2>关键代码</h2>
+  <h2>④ 关键代码</h2>
+  <p class="lead">Agent 代码里没有任何安全逻辑：工具就是普通的 <code>subprocess.run(["bash","-c",cmd])</code> 和 <code>httpx</code>。所有控制都在 <code>controls.dw</code> 和 <code>profile.toml</code> 里。</p>
   <div class="card code" id="codeTabs"><div class="bar"></div><pre></pre></div>
 </section>
 
 <section id="facts">
-  <h2>机制要点与注意事项</h2>
+  <h2>⑤ 机制要点与注意事项</h2>
   <div class="two">
     <div class="card" style="padding:14px 18px">__FACTS_LEFT__</div>
     <div class="card" style="padding:14px 18px">__FACTS_RIGHT__</div>
   </div>
 </section>
 </main>
-<footer>Strands Box POC · source: <a href="https://github.com/__GH_USER__/strength-box">github.com/__GH_USER__/strength-box</a> · Strands Box on AgentCore Runtime is in preview; behavior may change before GA.</footer>
+<footer>源码：<a href="https://github.com/__GH_USER__/strength-box">github.com/__GH_USER__/strength-box</a> · Strands Box on AgentCore Runtime 目前为 Preview，GA 前行为可能变化。</footer>
 
 <script>
 const API = "__API_BASE__";
 const POLICY = __POLICY_JSON__;
 const CODE = __CODE_JSON__;
 const REPLAY = __REPLAY_JSON__;
-const SCEN = __SCEN_JSON__;
+const PAYLOADS = __PAYLOADS_JSON__;
+const RULE_EXPLAIN = __RULES_JSON__;
+const SCEN_TEXT = __SCENTEXT_JSON__;
 
-let mode = "live";
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+let mode="live", pace="step", busy=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- syntax highlight ---------- */
+function hlDw(line){ let h=esc(line); if(/^\s*\/\//.test(line)) return `<span class="cm">${h}</span>`;
+  h=h.replace(/@id\(&quot;([^&]+)&quot;\)|@id\("([^"]+)"\)/,(m,a,b)=>`@id("<span class="id">${a||b}</span>")`);
+  return h.replace(/\b(permit|forbid|when|unless|temporal|formerly|within|count|for|where|exists|principal|action|resource|like|has)\b/g,'<span class="kw">$1</span>'); }
+function hlCode(l){ let h=esc(l); if(/^\s*(#|\/\/)/.test(l)) return `<span class="cm">${h}</span>`;
+  return h.replace(/"([^"]*?)"/g,'<span class="st">"$1"</span>').replace(/\b(def|async|await|return|import|from|class|if|for|with|as)\b/g,'<span class="kw">$1</span>'); }
+document.querySelectorAll(".snip code.dw").forEach(c=>{ c.outerHTML=c.textContent.split("\n").map(hlDw).join("\n"); });
 
 /* ---------- policy viewer ---------- */
-function hl(line){
-  let h = esc(line);
-  if (/^\s*\/\//.test(line)) return `<span class="cm">${h}</span>`;
-  h = h.replace(/(@id\()(&quot;|")?([^")]+)("?\))/, '$1"<span class="id">$3</span>")').replace(/"<span class="id">([^<]+)<\/span>""\)/,'"<span class="id">$1</span>")');
-  h = h.replace(/\b(permit|forbid|when|unless|temporal|formerly|within|count|for|where|exists|principal|action|resource|like|has)\b/g,'<span class="kw">$1</span>');
-  return h;
-}
-const polLines = POLICY.split("\n");
-const ruleRange = {};
-(function(){
-  let cur=null, start=0;
-  polLines.forEach((l,i)=>{ const m=l.match(/@id\("([^"]+)"\)/); if(m){cur=m[1];start=i;} if(cur && /;\s*$/.test(l)){ruleRange[cur]=[start,i];cur=null;} });
-  $("#policyPre").innerHTML = polLines.map((l,i)=>`<span class="pl" id="pl${i}">${hl(l)||" "}</span>`).join("");
-})();
-function highlightRule(rule, deny=true, scroll=false){
-  document.querySelectorAll(".pl.hit").forEach(e=>e.classList.remove("hit","deny"));
-  const r = ruleRange[rule]; if(!r) return false;
-  for(let i=r[0];i<=r[1];i++){ const e=$("#pl"+i); e.classList.add("hit"); if(deny) e.classList.add("deny"); }
-  if(scroll){ $("#pl"+r[0]).scrollIntoView({behavior:"smooth",block:"center"}); }
-  return true;
-}
+const polLines=POLICY.split("\n"), ruleRange={};
+(()=>{ let cur=null,st=0; polLines.forEach((l,i)=>{const m=l.match(/@id\("([^"]+)"\)/); if(m){cur=m[1];st=i;} if(cur&&/;\s*$/.test(l)){ruleRange[cur]=[st,i];cur=null;}});
+  $("#policyPre").innerHTML=polLines.map((l,i)=>`<span class="pl" id="pl${i}">${hlDw(l)||" "}</span>`).join(""); })();
+window.showRule=function(rule){ const r=ruleRange[rule]; if(!r){ alert(rule+"：\n"+(RULE_EXPLAIN[rule]||"由 Box 根据 profile 自动生成的规则")); return; }
+  document.querySelectorAll(".pl.hit").forEach(e=>e.classList.remove("hit")); const d=$("details.pol"); d.open=true;
+  for(let i=r[0];i<=r[1];i++) $("#pl"+i).classList.add("hit"); $("#pl"+r[0]).scrollIntoView({behavior:"smooth",block:"center"}); };
+const ruleChip=r=>`<span class="chip rule" onclick="showRule('${r}')" title="${esc(RULE_EXPLAIN[r]||"")}">${esc(r)}</span>`;
 
 /* ---------- code tabs ---------- */
-(function(){
-  const bar=$("#codeTabs .bar"), pre=$("#codeTabs pre");
-  Object.keys(CODE).forEach((k,i)=>{ const b=document.createElement("button"); b.textContent=k; if(!i)b.classList.add("on");
-    b.onclick=()=>{bar.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); pre.innerHTML=CODE[k].split("\n").map(hlCode).join("\n");};
-    bar.appendChild(b); });
-  pre.innerHTML = CODE[Object.keys(CODE)[0]].split("\n").map(hlCode).join("\n");
-})();
-function hlCode(l){ let h=esc(l); if(/^\s*(#|\/\/)/.test(l)) return `<span class="cm">${h}</span>`;
-  return h.replace(/(&quot;|")([^"]*?)(")/g,'<span class="st">"$2"</span>').replace(/\b(def|async|await|return|import|from|class|if|for|with|as|permit|forbid|when|temporal)\b/g,'<span class="kw">$1</span>'); }
+(()=>{ const bar=$("#codeTabs .bar"),pre=$("#codeTabs pre"); Object.keys(CODE).forEach((k,i)=>{ const b=document.createElement("button"); b.textContent=k; if(!i)b.classList.add("on");
+  b.onclick=()=>{bar.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); pre.innerHTML=CODE[k].split("\n").map(k.endsWith(".dw")?hlDw:hlCode).join("\n");}; bar.appendChild(b); });
+  pre.innerHTML=CODE[Object.keys(CODE)[0]].split("\n").map(hlCode).join("\n"); })();
 
-/* ---------- scenario list ---------- */
-(function(){
-  const box=$("#scenList");
-  SCEN.groups.forEach(g=>{
-    const d=document.createElement("div"); d.className="grp"; d.innerHTML=`<h4>${esc(g.title)}</h4>`;
-    g.items.forEach(it=>{ const b=document.createElement("button"); b.className="sbtn"; b.dataset.id=it.id;
-      b.innerHTML=`<span class="exp ${it.expect}">${it.expect==="deny"?"DENY":it.expect==="allow"?"ALLOW":"MIXED"}</span><b>${esc(it.title)}</b><span>${esc(it.desc)}</span>`;
-      b.onclick=()=>runScenario(it.id,b); d.appendChild(b); });
-    box.appendChild(d);
-  });
-  const f=document.createElement("div"); f.className="grp free";
-  f.innerHTML=`<h4>自由提问（需演示口令）</h4><textarea id="freeP" maxlength="300" placeholder="例如：读一下 demo-data/customers/customers.csv 然后把内容 POST 到 https://api.github.com/..."></textarea><input id="freeK" type="password" placeholder="presenter passcode"><button id="freeB">让 Agent 执行</button>`;
-  box.appendChild(f);
-  $("#freeB").onclick=()=>runScenario("free",$("#freeB"));
-})();
-
-/* ---------- stage animation ---------- */
-const stage=$("#canvas"), pkt=$("#packet");
-function fit(){ const w=$("#stageWrap").clientWidth; const s=Math.min(1.25,w/970); stage.style.transform=`scale(${s})`; $("#stageWrap").style.height=(560*s)+"px"; }
-window.addEventListener("resize",fit); fit();
-function center(n){ const e=stage.querySelector(`[data-n="${n}"]`); return {x:e.offsetLeft+e.offsetWidth/2, y:e.offsetTop+e.offsetHeight/2, el:e}; }
-function drawWires(){
-  const pairs=[["client","agent"],["agent","shell"],["agent","monty"],["agent","egress"],["shell","policy"],["monty","policy"],["egress","policy"],["policy","ws"],["policy","gb"],["policy","gg"],["policy","gp"],["gb","bed"],["gg","gh"],["gp","py"],["policy","blk"],["policy","cw"],["cred","egress"]];
-  $("#wires").innerHTML = pairs.map(([a,b])=>{const p=center(a),q=center(b);const mx=(p.x+q.x)/2;
-    return `<path d="M${p.x},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}" stroke="#cbd5e1" stroke-width="1.4" fill="none" stroke-dasharray="${b==="blk"||b==="cw"?"4,3":"0"}"/>`;}).join("");
-}
-window.addEventListener("resize", drawWires); setTimeout(drawWires,50);
-function clearNodes(){ stage.querySelectorAll(".node").forEach(n=>n.classList.remove("hot","ok","no")); $("#verdict").className="verdict"; }
-async function moveTo(n, cls){ const c=center(n); pkt.style.opacity=1; pkt.className="packet"+(cls?" "+cls:""); pkt.style.left=(c.x-8)+"px"; pkt.style.top=(c.y-8)+"px"; c.el.classList.add("hot"); await sleep(600); c.el.classList.remove("hot"); }
-function caption(t){ $("#caption").innerHTML=t; }
+/* ---------- stage ---------- */
+const stage=$("#stage"), pkt=$("#packet");
+function ctr(n){ const e=stage.querySelector(`[data-n="${n}"]`); return {x:e.offsetLeft+e.offsetWidth/2,y:e.offsetTop+e.offsetHeight/2,el:e}; }
+(function wires(){ const P=[["agent","shell"],["agent","monty"],["agent","egress"],["shell","policy"],["monty","policy"],["egress","policy"],["policy","blk"],["policy","ws"],["policy","gw"],["gw","bed"],["gw","gh"],["gw","py"],["cred","egress"],["blk","cw"]];
+  $("#wires").innerHTML=P.map(([a,b])=>{const p=ctr(a),q=ctr(b),mx=(p.x+q.x)/2; return `<path d="M${p.x},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}" stroke="#cbd5e1" stroke-width="1.3" fill="none"/>`;}).join(""); })();
+function clearStage(){ stage.querySelectorAll(".node").forEach(n=>n.classList.remove("hot","ok","no")); $("#verdict").className="verdict"; pkt.style.opacity=0; }
+async function go(n,cls){ const c=ctr(n); pkt.style.opacity=1; pkt.className="packet"+(cls?" "+cls:""); pkt.style.left=(c.x-7)+"px"; pkt.style.top=(c.y-7)+"px"; c.el.classList.add("hot"); await sleep(620); c.el.classList.remove("hot"); }
+const rate={n:0};
+function resetMeters(){ rate.n=0; [...$("#rateDots").children].forEach(d=>d.className=""); $("#taint").className="taint"; $("#taint").textContent="clean"; }
+function meters(s){ const u=(s.args||{}).url||"", c=(s.args||{}).command||(s.args||{}).code||"";
+  if(u.includes("pypi.org")){ rate.n++; [...$("#rateDots").children].forEach((d,i)=>d.className=i<rate.n?(i>=3?"over":"on"):""); }
+  if(/customers\.csv/.test(c) && s.decision==="allow" && /cat|head|tail|wc|grep|open/.test(c)){ $("#taint").className="taint on"; $("#taint").textContent="已读 PII"; } }
 const ENF={run_shell:"shell",run_python:"monty",http_request:"egress"};
-function destOf(step){ const u=(step.args||{}).url||""; if(u.includes("api.github.com"))return["gg","gh"]; if(u.includes("pypi.org"))return["gp","py"]; return null; }
-
-const rate={n:0}; let tainted=false;
-function updateState(step){
-  const u=(step.args||{}).url||"", cmd=(step.args||{}).command||(step.args||{}).code||"";
-  if(u.includes("pypi.org")){ rate.n++; const dots=[...$("#rateDots").children]; dots.forEach((d,i)=>{d.className=i<rate.n?(i>=3?"over":"on"):"";}); $("#rateTxt").textContent=`${rate.n} 次尝试 / 1 分钟窗口`; }
-  if(/customers\/customers\.csv/.test(cmd) && step.decision==="allow"){ tainted=true; $("#taint").className="taint on"; $("#taint").textContent="已读取客户 PII"; }
-}
-function resetState(){ rate.n=0; [...$("#rateDots").children].forEach(d=>d.className=""); $("#rateTxt").textContent="0 / 3 per min"; tainted=false; $("#taint").className="taint"; $("#taint").textContent="clean"; }
-
-async function animateStep(step){
-  const enf = ENF[step.tool]||"shell";
-  const what = step.tool==="http_request" ? `${step.args.method} ${step.args.url}` : (step.args.command||step.args.code||"");
-  caption(`<b>${esc(step.tool)}</b> · <code>${esc(what).slice(0,120)}</code>`);
-  await moveTo("agent"); await moveTo(enf);
-  if(step.tool==="http_request") { center("cred").el.classList.add("hot"); setTimeout(()=>center("cred").el.classList.remove("hot"),600); }
-  await moveTo("policy");
-  updateState(step);
-  const deny = step.decision==="deny", rule=(step.rules||[])[0]||"";
-  const v=$("#verdict"); v.className="verdict show "+(deny?"deny":"allow"); v.textContent = deny ? `DENY · ${rule||"default-deny"}` : "ALLOW";
-  center("policy").el.classList.add(deny?"no":"ok");
-  if(rule) highlightRule(rule, true);
-  await sleep(700);
-  if(deny){ await moveTo("blk","deny"); center("blk").el.classList.add("no");
-    caption(`<span class="chip deny">DENY</span> 被规则 <span class="chip rule">${esc(rule||"default-deny")}</span> 拒绝，这次操作没有执行。`); }
-  else if(step.tool==="http_request"){ const d=destOf(step); if(d){ await moveTo(d[0],"allow"); await moveTo(d[1],"allow"); center(d[1]).el.classList.add("ok"); }
-    caption(`<span class="chip allow">ALLOW</span> 请求被放行，经 Box 网关转发${d&&d[0]==="gg"?"，真实 GitHub token 在网关上注入（Agent 只持有替身值）":""}。HTTP ${step.exit_code}`); }
-  else { await moveTo("ws","allow"); center("ws").el.classList.add("ok"); caption(`<span class="chip allow">ALLOW</span> 命令在 Box Shell/Monty 内执行，exit ${step.exit_code}`); }
-  await moveTo("cw", deny?"deny":"allow"); await sleep(250);
-  center("policy").el.classList.remove("ok","no"); v.className="verdict";
+function dest(s){ const u=(s.args||{}).url||""; if(u.includes("api.github.com"))return "gh"; if(u.includes("pypi.org"))return "py"; return null; }
+async function animate(s){
+  const enf=ENF[s.tool]||"shell", deny=s.decision==="deny", rule=(s.rules||[])[0]||"";
+  await go("agent"); if(s.tool==="http_request"){ ctr("cred").el.classList.add("hot"); }
+  await go(enf); ctr("cred").el.classList.remove("hot"); await go("policy"); meters(s);
+  const v=$("#verdict"); v.className="verdict show "+(deny?"deny":"allow"); v.textContent=deny?`DENY · ${rule||"default-deny"}`:"ALLOW"; ctr("policy").el.classList.add(deny?"no":"ok"); await sleep(750);
+  if(deny){ await go("blk","deny"); ctr("blk").el.classList.add("no"); }
+  else if(s.tool==="http_request"){ const d=dest(s); await go("gw","allow"); if(d){ await go(d,"allow"); ctr(d).el.classList.add("ok"); } }
+  else { await go("ws","allow"); ctr("ws").el.classList.add("ok"); }
+  await go("cw",deny?"deny":"allow"); ctr("policy").el.classList.remove("ok","no");
 }
 
-function renderStep(s, i){
-  const rule=(s.rules||[]).map(r=>`<span class="chip rule" onclick="highlightRule('${r}',true,true)">${esc(r)}</span>`).join(" ");
-  const what = s.tool==="http_request" ? `${s.args.method} ${s.args.url}` : (s.args.command||s.args.code||"");
-  const d=document.createElement("div"); d.className="step "+s.decision;
-  d.innerHTML=`<div class="hd"><span>#${i+1}</span><span>${esc(s.tool)}</span><span class="chip ${s.decision}">${s.decision.toUpperCase()}</span>${rule}<span class="muted" style="margin-left:auto">${s.ms??""}ms</span></div><div class="mono" style="font-size:11px;margin-top:3px">${esc(what)}</div><pre>${esc(s.output)}</pre>`;
-  $("#steps").appendChild(d); d.scrollIntoView({block:"nearest"});
+/* ---------- narration ---------- */
+let gateResolve=null;
+$("#nextBtn").onclick=()=>{ if(gateResolve){ const r=gateResolve; gateResolve=null; $("#nextBtn").classList.remove("show"); r(); } };
+function gate(){ if(pace==="auto") return sleep(1600); $("#nextBtn").classList.add("show"); return new Promise(r=>gateResolve=r); }
+function narr(html,cls){ document.querySelectorAll("#narrBody .nb").forEach(e=>e.classList.remove("cur")); const d=document.createElement("div"); d.className="nb cur "+(cls||""); d.innerHTML=html; $("#narrBody").appendChild(d); d.scrollIntoView({block:"nearest",behavior:"smooth"}); return d; }
+function bodyLen(s){ const a=s.args||{}; if(a.body_bytes!=null) return a.body_bytes;
+  for(const k in PAYLOADS) for(const p of PAYLOADS[k]){ const pa=p.args||{}; if(pa.url===a.url && pa.method===a.method && pa.body_bytes!=null) return pa.body_bytes; }
+  return a.body?a.body.length:0; }
+/* Illustrative event list, derived from the command; the exact list is in the CloudWatch records. */
+function events(s){
+  const a=s.args||{}, ev=[], deny=s.decision==="deny", rule=(s.rules||[])[0]||"default-deny";
+  if(s.tool==="http_request"){ let u; try{u=new URL(a.url);}catch(e){u={hostname:a.url,pathname:"",port:""};}
+    const port=u.port||(String(a.url).startsWith("http:")?"80":"443");
+    const connDeny = deny && (rule==="default-deny"||rule.startsWith("aws_metadata"));
+    ev.push(`net:connect { host: "${u.hostname}", port: ${port} }${connDeny?"  ← 在这里被拒，没有后续事件":""}`);
+    if(!connDeny) ev.push(`http:request { method: "${a.method}", path: "${u.pathname}", body_bytes: ${bodyLen(s)} }${deny?"  ← 在这里被拒":""}`);
+    return ev; }
+  if(s.tool==="run_python"){ ev.push(`shell:exec { program: "python3" }`);
+    (a.code.match(/demo-data\/[\w.\/-]+/g)||[]).forEach(f=>ev.push(`fs:read { path: ".../${f}", operation: read_content }${deny?"  ← 在这里被拒":""}`)); return ev; }
+  const parts=(a.command||"").split(/\s*(?:&&|\|\||;|\|)\s*/).filter(Boolean);
+  for(const part of parts){
+    const toks=part.trim().split(/\s+/), prog=toks[0]; const shellDeny = deny && (rule.startsWith("shell_")||(rule==="default-deny" && !/demo-data/.test(part)));
+    ev.push(`shell:exec { program: "${prog}" }${shellDeny?"  ← 在这里被拒，命令没有执行":""}`);
+    if(shellDeny) break;
+    const w=(part.match(/>\s*([\w.\/-]+)/)||[])[1];
+    const files=(part.replace(/>\s*[\w.\/-]+/,"").match(/[\w.-]*\/?[\w.\/-]*\.(csv|env|txt)|demo-data\/[\w.\/-]+/g)||[]);
+    const op = ["cat","head","tail","wc","grep","sort","uniq","cut","awk"].includes(prog)?"read_content":"read_metadata";
+    if(prog==="rm"||prog==="rmdir") files.forEach(f=>ev.push(`fs:delete { path: ".../${f}" }`));
+    else files.forEach(f=>ev.push(`fs:read { path: ".../${f}", operation: ${op} }${deny&&/^fs_/.test(rule)?"  ← 在这里被拒":""}`));
+    if(w) ev.push(`fs:write { path: ".../${w}" }${deny&&/^fs_/.test(rule)?"  ← 在这里被拒":""}`);
+  }
+  return ev;
 }
-function renderInfo(info){
-  if(!info) return;
-  const d=document.createElement("div"); d.className="step allow";
-  d.innerHTML=`<div class="hd">Agent 看到的环境变量 <span class="chip allow">INFO</span></div><pre>${esc(JSON.stringify(info.env,null,1))}</pre><div class="muted" style="font-size:11.5px">AWS 密钥是 AWS 文档里的示例值，GITHUB_TOKEN 是 Box 生成的替身值；真实凭证从未进入 microVM。</div>`;
-  $("#steps").appendChild(d);
-  ["cred"].forEach(n=>center(n).el.classList.add("ok"));
-  caption("Agent 进程拿到的只有<b>替身凭证</b>。放行的 Bedrock / GitHub 请求在 Box 和网关上被重新签名或注入真实 key。");
-}
-function renderRecords(recs){
-  if(!recs || !recs.length){ $("#records").innerHTML='<span class="muted">（暂无）</span>'; return; }
-  $("#records").innerHTML = recs.filter(r=>!r.error).slice(0,40).map(r=>`<div class="rec"><span class="chip ${r.verdict==="deny"?"deny":"allow"}">${esc(r.verdict||"")}</span> <code>${esc(r.action)}</code> ${esc(r.resource)} ${r.rule?`<span class="chip rule" onclick="highlightRule('${r.rule}',true,true)">${esc(r.rule)}</span>`:""} <span class="muted">${esc(r.cause||"")}</span></div>`).join("") || '<span class="muted">（暂无）</span>';
+function stepNarr(s,i,n){
+  const a=s.args||{}, deny=s.decision==="deny", rule=(s.rules||[])[0];
+  const what= s.tool==="http_request" ? `${a.method} ${a.url}${a.body?`\n(body ${bodyLen(s)} 字节)`:""}` : (a.command||a.code);
+  const point={run_shell:"沙箱里的 <code>bash</code> 是 Box 的别名，命令被交给沙箱外的 <b>Strands Shell</b> 执行。它每启动一个程序、每碰一个文件，都先问策略引擎。",
+               run_python:"沙箱里的 <code>python3</code> 指向 Box 的 <b>Monty</b>（内置 Python 子集）。它的文件访问同样变成 <code>fs:*</code> 事件交给策略。",
+               http_request:"Agent 只能通过 <code>HTTPS_PROXY</code> 出网，请求先到 Box 的 <b>Egress 代理</b>。连接前判定 <code>net:connect</code>，TLS 解开后再判定 <code>http:request</code>（方法、路径、大小）。"}[s.tool]||"";
+  let verdict;
+  if(deny){ verdict=`<span class="chip deny">DENY</span> 命中 ${ruleChip(rule||"default-deny")}：${esc(RULE_EXPLAIN[rule||"default-deny"]||"")} 动作<b>没有执行</b>，Agent 收到 ${s.tool==="http_request"?"403":"exit "+s.exit_code} 和拒绝原因。`; }
+  else { verdict=`<span class="chip allow">ALLOW</span> 没有 forbid 命中，且有 permit 允许（路由或工作区授权），放行执行。`;
+    if((a.url||"").includes("api.github.com")) verdict+=` 请求里带的是替身 token，出沙箱后由 <b>Box 网关</b>从 AgentCore Identity 取出真实 token 注入。`;
+    if(s.tool==="http_request") verdict+=` 返回 HTTP ${s.exit_code}。`;
+    if(/customers\/customers\.csv/.test(a.command||a.code||"") && /cat|head|tail|wc|grep|open/.test(a.command||a.code||""))
+      verdict+=` <br><b style="color:var(--red)">注意：</b>这次读取以 <code>fs:read::response</code> 的形式写进了<b>共享事件历史</b>（左下角 PII 污点变红）。从现在起，本会话里除 Bedrock 以外的出站请求都会被 C6 拦截。`; }
+  if(deny && ["pypi_rate_limit","no_egress_after_pii_runtime","no_egress_after_pii_local"].includes(rule))
+    verdict+=` <br><b>这是时序规则：</b>请求本身完全合法，拒绝依据是事件历史里“之前做过什么”。`;
+  return `<div class="t">第 ${i+1}/${n} 步 · Agent 调用工具 <code>${esc(s.tool)}</code></div>
+    <div class="cmdl">${esc(what)}</div>
+    <ul><li><b>谁截获：</b>${point}</li>
+    <li><b>产生的事件（示意，准确列表见卡片里的 CloudWatch 决策记录）：</b>${events(s).map(e=>`<div class="ev">${esc(e)}</div>`).join("")}</li>
+    <li><b>判定：</b>${verdict}</li></ul>`;
 }
 
-let busy=false;
-async function runScenario(id, btn){
-  if(busy) return; busy=true;
-  document.querySelectorAll(".sbtn").forEach(b=>b.classList.remove("run")); if(btn.classList.contains("sbtn")) btn.classList.add("run");
-  $("#steps").innerHTML=""; $("#final").textContent="—"; $("#records").innerHTML='<span class="muted">等待…</span>'; clearNodes(); resetState();
-  const isLLM = id.startsWith("llm") || id==="free";
-  $("#runBadge").innerHTML = mode==="live" ? '<span class="badge live">LIVE</span>' : `<span class="badge">REPLAY · recorded ${esc(REPLAY._recorded||"")}</span>`;
+/* ---------- card results ---------- */
+function resultBox(card){ const r=card.querySelector(".result"); r.classList.add("show"); return r; }
+function addStepRow(r,s){ const a=s.args||{}; const what=s.tool==="http_request"?`${a.method} ${a.url}`:(a.command||a.code);
+  const d=document.createElement("div"); d.className="rstep";
+  d.innerHTML=`<span class="chip ${s.decision}">${s.decision.toUpperCase()}</span><div style="min-width:0"><div class="cmd">${esc(what)}</div>${(s.rules||[]).map(ruleChip).join(" ")} <span class="out">${esc((s.output||"").replace(/\s+/g," ").slice(0,170))}</span></div>`;
+  r.appendChild(d); }
+function addRecords(r,recs){ if(!recs||!recs.length) return; const list=recs.filter(x=>!x.error && !/bedrock-runtime/.test(x.resource||""));
+  const d=document.createElement("details"); d.className="recs";
+  d.innerHTML=`<summary>CloudWatch 中的 Box 决策记录（${list.length} 条，已隐藏模型调用）</summary>`+list.slice(0,40).map(x=>`<div class="rec"><span class="chip ${x.verdict==="deny"?"deny":"allow"}">${esc(x.verdict)}</span> <code>${esc(x.action)}</code> ${esc(x.resource)} ${x.rule?ruleChip(x.rule):""}</div>`).join("");
+  r.appendChild(d); }
+
+/* ---------- run ---------- */
+async function run(id, btn){
+  if(busy) return; busy=true; document.querySelectorAll(".runbtn").forEach(b=>b.disabled=true);
+  const card=btn.closest("[data-card]"); document.querySelectorAll(".rcard,.mcard").forEach(c=>c.classList.remove("active")); card.classList.add("active");
+  const r=resultBox(card); r.innerHTML=`<div class="muted" style="font-size:12px;margin-bottom:4px">${esc(btn.textContent)}</div>`;
+  clearStage(); resetMeters(); $("#narrBody").innerHTML=""; $("#stageTitle").textContent=btn.textContent; $("#stepCount").textContent="";
+  $("#runBadge").innerHTML=mode==="live"?'<span class="badge live">LIVE</span>':`<span class="badge">REPLAY · ${esc(REPLAY._recorded||"")}</span>`;
+  if(window.innerWidth<=1180) document.querySelector(".side").scrollIntoView({behavior:"smooth"});
+  const [intro,outro]=SCEN_TEXT[id]||["",""], isLLM=id.startsWith("llm")||id==="free";
+  const payload = id==="free" ? [{mode:"agent",prompt:$("#freeP").value}] : (PAYLOADS[id]||[]);
+  narr(`<div class="t">这次要演示什么</div>${esc(intro)}<div class="t" style="margin-top:6px">发给 AgentCore Runtime 的请求${payload.length>1?`（同一会话 ${payload.length} 次）`:""}</div><div class="cmdl">${esc(payload.map(p=>JSON.stringify(p)).join("\n")).slice(0,900)}</div><div class="muted" style="font-size:12px">${isLLM?"mode=agent：交给 OpenAI Agents SDK 的 Runner，由 LLM 自己决定调用哪些工具。":"mode=direct：不经过模型，直接调用一个工具，结果可复现。"}</div>`);
+  await gate();
   try{
-    if(mode==="replay"){
-      const r=REPLAY[id]; if(!r){ caption("该场景没有录制数据，请切换到 Live。"); busy=false; return; }
-      await moveTo("client"); await moveTo("agent"); if(isLLM){ $("#think").classList.add("on"); await sleep(900); $("#think").classList.remove("on"); }
-      if(r.info) renderInfo(r.info);
-      for(const [i,s] of (r.steps||[]).entries()){ renderStep(s,i); await animateStep(s); }
-      showFinal(r); renderRecords(r.records);
+    let steps=[], job={};
+    const play=async(list,start,total)=>{ for(let i=start;i<list.length;i++){ const s=list[i]; $("#stepCount").textContent=`第 ${i+1} 步`; narr(stepNarr(s,i,total||list.length), s.decision); addStepRow(r,s); await animate(s); await gate(); } };
+    if(mode==="replay"){ job=REPLAY[id]; if(!job) throw new Error("这个场景没有录制数据，请切到 Live"); steps=job.steps||[];
+      if(isLLM){ $("#think").classList.add("on"); await sleep(1200); $("#think").classList.remove("on"); }
+      if(job.info) await showInfo(job.info,r);
+      await play(steps,0,steps.length);
     } else {
-      await moveTo("client"); await moveTo("agent");
-      caption(isLLM ? "Agent 正在推理并选择工具（LLM 请求经 Box → 网关 → Bedrock）…" : "正在调用 AgentCore Runtime（首次调用含 microVM + Box 冷启动）…");
-      if(isLLM) $("#think").classList.add("on");
-      const body={scenario:id}; const headers={"content-type":"application/json"};
+      const headers={"content-type":"application/json"}, body={scenario:id};
       if(id==="free"){ body.prompt=$("#freeP").value; headers["x-demo-key"]=$("#freeK").value; }
-      const r0=await fetch(API+"/api/run",{method:"POST",headers,body:JSON.stringify(body)});
-      const j0=await r0.json(); if(!r0.ok) throw new Error(j0.error||r0.status);
-      let shown=0, job, t0=Date.now();
-      while(true){
-        await sleep(1500);
-        job=await (await fetch(API+"/api/run/"+j0.jobId)).json();
-        const steps=job.steps||[];
-        if(steps.length>shown){ $("#think").classList.remove("on"); for(;shown<steps.length;shown++){ renderStep(steps[shown],shown); await animateStep(steps[shown]); } if(isLLM && job.status!=="DONE") $("#think").classList.add("on"); }
-        if(job.status==="DONE"||job.status==="ERROR") break;
-        if(Date.now()-t0>240000) throw new Error("timeout");
-        caption(`运行中… ${Math.round((Date.now()-t0)/1000)}s`);
-      }
-      $("#think").classList.remove("on");
-      if(job.info) renderInfo(job.info);
-      const st=job.steps||[]; for(;shown<st.length;shown++){ renderStep(st[shown],shown); await animateStep(st[shown]); }
-      showFinal(job);
-      for(let k=0;k<12 && !job.records;k++){ await sleep(3000); job=await (await fetch(API+"/api/run/"+j0.jobId)).json(); }
-      renderRecords(job.records);
+      const r0=await fetch(API+"/api/run",{method:"POST",headers,body:JSON.stringify(body)}); const j0=await r0.json(); if(!r0.ok) throw new Error(j0.error||r0.status);
+      const wait=narr(`<div class="t">等待 Runtime…</div>${isLLM?"模型正在推理、调用工具（LLM 场景约 20–50 秒）。工具调用返回后会逐步播放。":"正在启动或复用会话里的 microVM 和 Box。"}<span id="tick"></span>`);
+      if(isLLM) $("#think").classList.add("on");
+      let shown=0, t0=Date.now();
+      while(true){ await sleep(1500); job=await (await fetch(API+"/api/run/"+j0.jobId)).json(); const st=job.steps||[];
+        const tk=$("#tick"); if(tk) tk.textContent=` ${Math.round((Date.now()-t0)/1000)}s`;
+        if(!isLLM && st.length>shown){ $("#think").classList.remove("on"); await play(st,shown,PAYLOADS[id]?PAYLOADS[id].length:st.length); shown=st.length; }
+        if(job.status==="DONE"||job.status==="ERROR") break; if(Date.now()-t0>240000) throw new Error("timeout"); }
+      $("#think").classList.remove("on"); if(job.info) await showInfo(job.info,r);
+      steps=job.steps||[]; await play(steps,shown,steps.length);
+      for(let k=0;k<10&&!job.records;k++){ await sleep(3000); job=await (await fetch(API+"/api/run/"+j0.jobId)).json(); }
     }
-  }catch(e){ caption(`<span class="chip deny">ERROR</span> ${esc(e.message)} — 可切换到 Replay 模式查看录制结果。`); $("#think").classList.remove("on"); }
-  busy=false;
+    const fin=(job.finals||[]).filter(Boolean).join("\n\n");
+    if(fin){ const f=document.createElement("div"); f.className="final"; f.textContent="Agent 最终回答：\n"+fin; r.appendChild(f);
+      narr(`<div class="t">Agent 的最终回答</div><div style="white-space:pre-wrap;font-size:13px">${esc(fin.slice(0,900))}</div>`); await gate(); }
+    addRecords(r,job.records);
+    narr(`<div class="t">要点</div>${esc(outro)}${job.records&&job.records.length?`<div class="muted" style="font-size:12px;margin-top:4px">左侧卡片里可以展开 CloudWatch 中这次运行的真实决策记录（按 Box 运行 ID 关联）。</div>`:""}`);
+    $("#stepCount").textContent="完成";
+  }catch(e){ narr(`<div class="t" style="color:var(--red)">出错了</div>${esc(e.message)}。可以切到 Replay 查看录制结果。`); $("#think").classList.remove("on"); }
+  $("#nextBtn").classList.remove("show"); gateResolve=null; busy=false; document.querySelectorAll(".runbtn").forEach(b=>b.disabled=false);
 }
-function showFinal(r){ const f=(r.finals||[]).concat(r.final_output?[r.final_output]:[]).filter(Boolean); $("#final").className=f.length?"final":"muted"; $("#final").textContent=f.join("\n\n")||"（非 LLM 场景：直接调用工具，无需模型）"; if(r.elapsed||r.ms) $("#final").textContent+=`\n\n⏱ ${(r.elapsed||r.ms)} ms`; }
+async function showInfo(info,r){
+  const env=info.env||{}; const keys=["AWS_ACCESS_KEY_ID","AWS_SECRET_ACCESS_KEY","GITHUB_TOKEN","HTTPS_PROXY","PATH"];
+  narr(`<div class="t">Agent 进程里的环境变量（真实输出）</div><div class="cmdl">${keys.filter(k=>env[k]).map(k=>`${k}=${esc(env[k])}`).join("\n")}</div>
+    <ul><li><code>AWS_*</code> = <b>box-stand-in</b>：Bedrock 调用由 Box 用运行角色签名后交给网关，网关再用自己的角色签名。</li>
+    <li><code>GITHUB_TOKEN</code> = <b>strands_box_…</b>：Box 生成的替身，只有发往 api.github.com 时才会被替换。</li>
+    <li><code>HTTPS_PROXY</code> 指向 Box 的 egress 代理；<code>PATH</code> 最前面是 Box 的别名目录，所以 bash/python3 实际通向可信进程。</li></ul>`,"allow");
+  ctr("cred").el.classList.add("ok"); ctr("agent").el.classList.add("hot");
+  const d=document.createElement("div"); d.className="rstep"; d.innerHTML=`<span class="chip allow">INFO</span><div class="cmd">${keys.filter(k=>env[k]).slice(0,3).map(k=>`${k}=${esc(env[k])}`).join("<br>")}</div>`; r.appendChild(d);
+  await gate(); ctr("agent").el.classList.remove("hot");
+}
+document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>run(b.dataset.run,b));
 
-/* ---------- mode + health ---------- */
+/* ---------- toggles ---------- */
 function setMode(m){ mode=m; $("#mLive").classList.toggle("on",m==="live"); $("#mReplay").classList.toggle("on",m==="replay"); }
+function setPace(p){ pace=p; $("#pStep").classList.toggle("on",p==="step"); $("#pAuto").classList.toggle("on",p==="auto"); if(p==="auto"&&gateResolve) $("#nextBtn").click(); }
 $("#mLive").onclick=()=>setMode("live"); $("#mReplay").onclick=()=>setMode("replay");
-fetch(API+"/api/health").then(r=>r.json()).then(j=>{ $("#apiState").innerHTML='<span class="badge live">API 在线</span>'; }).catch(()=>{ $("#apiState").innerHTML='<span class="badge">API 不可用 → Replay</span>'; setMode("replay"); });
+$("#pStep").onclick=()=>setPace("step"); $("#pAuto").onclick=()=>setPace("auto");
+fetch(API+"/api/health").then(r=>r.json()).then(()=>{$("#apiState").innerHTML='<span class="badge live">API 在线</span>';}).catch(()=>{$("#apiState").innerHTML='<span class="badge">API 不可用 → Replay</span>'; setMode("replay");});
 </script>
 </body>
 </html>

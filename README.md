@@ -8,6 +8,26 @@ outbound HTTP request. The agent code has no security logic in it.
 
 **Live demo page:** https://cdn.chrisai.blog/strength-box/index.html (Live calls the deployed runtime; Replay plays back recorded cloud results)
 
+### How Strands Box works: trusted process vs sandbox
+
+![box mechanism](docs/box_mechanism.svg)
+
+Inside the sandbox (Linux namespaces + seccomp), `bash`/`python3` are aliases that reach Box's **trusted process** over a local socket.
+Strands Shell, Monty (Box's Python subset), the MCP broker and the egress proxy run there, outside the sandbox, and share one
+Dogwood policy engine and one event history. Every command, file access (via Shell/Monty) and outbound request becomes an event
+(`shell:exec`, `fs:read`, `net:connect`, `http:request`, ...). A `forbid` match denies; otherwise a `permit` is required; otherwise default-deny.
+
+### Using the demo page
+
+1. **① Strands Box 是什么**: the diagram above plus a 5-step "how one action is decided" strip.
+2. **② 规则演示**: 5 featured rule cards (credential isolation, file boundary, HTTP method/path, temporal PII guard, LLM indirect prompt injection).
+   Each card shows the rule in plain language and the actual Dogwood text, with the run buttons right under it. Results appear inside the card.
+   The right panel animates the request and narrates each step: the command sent, which enforcement point intercepts it, the events produced,
+   the matching rule, and the result. Pacing "逐步" waits for **下一步 ▶**. Other scenarios are under "更多规则与场景".
+3. Live calls the deployed runtime; Replay plays recorded cloud results (badge shows the recording time).
+
+### AgentCore deployment
+
 ![architecture](docs/architecture.png)
 
 ## Controls demonstrated

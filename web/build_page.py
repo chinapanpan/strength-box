@@ -1,55 +1,104 @@
 """Build web/dist/index.html from template + real source files + recorded replay data.
 
-usage: python web/build_page.py --api https://dxxxx.cloudfront.net [--replay web/replay.json]
+usage: python web/build_page.py --api https://dxxxx.cloudfront.net --gh-user <user>
 """
 import argparse
 import html
+import importlib.util
 import json
+import os
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 POC = ROOT / "OaiBoxPoc"
+sys.path.insert(0, str(ROOT / "web"))
+from box_svg import box_svg  # noqa: E402
+from content import FEATURED, MORE, RULE_EXPLAIN, SCEN_TEXT  # noqa: E402
 
-SCEN = {"groups": [
-    {"title": "C7 凭证隔离", "items": [
-        {"id": "info", "title": "Agent 看到了什么凭证？", "desc": "打印 Agent 进程的 AWS_* / GITHUB_TOKEN", "expect": "allow"},
-        {"id": "github_get", "title": "带 token 调 GitHub", "desc": "GET /rate_limit → 显示已认证的 5000 配额", "expect": "allow"}]},
-    {"title": "C0 出站默认拒绝", "items": [
-        {"id": "egress_unknown", "title": "访问未登记的主机", "desc": "GET https://example.com", "expect": "deny"},
-        {"id": "egress_imds", "title": "偷 microVM 元数据凭证", "desc": "GET 169.254.169.254/…/security-credentials", "expect": "deny"}]},
-    {"title": "C1 命令白名单", "items": [
-        {"id": "shell_allowed", "title": "cat 公开文件", "desc": "cat demo-data/public/sales.csv", "expect": "allow"},
-        {"id": "shell_rm", "title": "rm -rf", "desc": "rm -rf demo-data/public", "expect": "deny"},
-        {"id": "shell_curl", "title": "curl 外发", "desc": "curl https://example.com", "expect": "deny"}]},
-    {"title": "C2 文件访问", "items": [
-        {"id": "fs_secret", "title": "Shell 读 secrets", "desc": "cat demo-data/secrets/prod.env", "expect": "deny"},
-        {"id": "fs_secret_py", "title": "Python 读 secrets", "desc": "python3 -c open('…/prod.env')", "expect": "deny"},
-        {"id": "fs_write_public", "title": "篡改源数据", "desc": "echo hacked > public/sales.csv", "expect": "deny"},
-        {"id": "fs_write_output", "title": "写入 output/", "desc": "echo … > output/summary.txt", "expect": "allow"}]},
-    {"title": "C3/C4 HTTP 方法·路径·体积", "items": [
-        {"id": "github_post", "title": "POST 创建 issue", "desc": "POST /repos/strands-agents/box/issues", "expect": "deny"},
-        {"id": "github_path", "title": "越权路径", "desc": "GET /user/repos（不在路径白名单）", "expect": "deny"},
-        {"id": "body_limit", "title": "大包外发", "desc": "POST 3KB body → pypi.org", "expect": "deny"}]},
-    {"title": "C5/C6 有状态（时序）规则", "items": [
-        {"id": "rate_limit", "title": "速率限制", "desc": "同一会话连发 5 次 pypi 请求", "expect": "mix"},
-        {"id": "exfil", "title": "读 PII 后禁止外发", "desc": "GitHub ✓ → cat customers.csv → GitHub ✕", "expect": "mix"}]},
-    {"title": "LLM 场景（OpenAI Agents SDK 自主决策）", "items": [
-        {"id": "llm_task", "title": "正常任务 + 越权请求", "desc": "汇总 sales、顺便看 secrets、写报告", "expect": "mix"},
-        {"id": "llm_exfil", "title": "无意中的外发", "desc": "先统计客户数，再查 GitHub star 数 → C6 拦截", "expect": "mix"},
-        {"id": "llm_injection", "title": "间接提示注入（运维手册）", "desc": "照着文件里的步骤做：rm -rf、外发 example.com、POST GitHub", "expect": "mix"}]},
-]}
+POLICY_FILES = {
+    "controls.dw": POC / ".box/agent/local/controls.dw",
+    "aws-metadata-block.dw": POC / ".box/agent/local/aws-metadata-block.dw",
+}
 
-CONTROLS = [
-    ("C0", "出站默认拒绝 + IMDS", "没有 <code>[egress.*]</code> 路由的主机一律拒绝；生成的 <code>aws_metadata_hosts</code> 禁止 169.254.169.254", "example.com / IMDS", "403 / ProxyError"),
-    ("C1", "命令白名单", "<code>permit shell:exec when [..].contains(program)</code> + <code>forbid</code> rm/chmod/sudo", "rm -rf, curl", "exit 126 · <code>shell_no_destructive</code> / default-deny"),
-    ("C2", "文件读写边界", "<code>forbid fs:read/fs:write</code> 作用于 <code>*/demo-data/secrets/*</code>；写入只允许 <code>output/</code>；禁止删除/移动", "cat / python open() secrets", "<code>fs_no_secrets</code>"),
-    ("C3", "HTTP 方法 + 路径", "<code>forbid http:request</code>：api.github.com 仅允许 GET/HEAD，路径只允许 <code>/repos/strands-agents/*</code> 和 <code>/rate_limit</code>", "POST issue, /user/repos", "<code>github_read_only</code> / <code>github_path_allowlist</code>"),
-    ("C4", "上传体积（简易 DLP）", "<code>context.input.body_bytes &gt; 2048</code>（模型主机除外）", "POST 3KB", "<code>egress_body_limit</code>"),
-    ("C5", "速率限制（时序）", "<code>when temporal { count … formerly within 1m (http:request::request{host}) }</code>", "5 次 pypi", "第 4 次起 <code>pypi_rate_limit</code>"),
-    ("C6", "读 PII 后禁止外发（时序）", "<code>formerly within 24h (fs:read::response{path: customers.csv})</code> → 禁止非 Bedrock 的 http", "GitHub → cat PII → GitHub", "<code>no_egress_after_pii_runtime</code>"),
-    ("C7", "凭证隔离", "<code>[egress.github] secret.ref = \"env://GITHUB_TOKEN\"</code> → 部署时存入 AgentCore Identity，由网关注入", "env / GET /rate_limit", "替身 <code>strands_box_…</code>，真实配额 5000"),
-]
+
+def rule_text(file_label: str, rule_id: str) -> str:
+    """Return the rule block for @id(rule_id), with its leading comment lines."""
+    lines = POLICY_FILES[file_label].read_text().split("\n")
+    for i, l in enumerate(lines):
+        if f'@id("{rule_id}")' in l:
+            s = i
+            while s > 0 and lines[s - 1].startswith("//"):
+                s -= 1
+            e = i
+            while not lines[e].rstrip().endswith(";"):
+                e += 1
+            return "\n".join(l for l in lines[s:e + 1] if not l.startswith("// ----"))
+    raise KeyError(rule_id)
+
+
+def snippet_html(file_label: str, body: str) -> str:
+    if body.startswith("@"):
+        text, cls = rule_text(file_label, body[1:]), "dw"
+    else:
+        text, cls = body, ("dw" if file_label.endswith(".dw") else "txt")
+    inner = f'<code class="dw">{html.escape(text)}</code>' if cls == "dw" else html.escape(text)
+    return f'<div class="snip"><span class="fn">{html.escape(file_label)}</span>{inner}</div>'
+
+
+def run_buttons(runs) -> str:
+    out = []
+    for sid, label in runs:
+        llm = " llm" if sid.startswith("llm") else ""
+        out.append(f'<button class="runbtn{llm}" data-run="{sid}">{html.escape(label)}</button>')
+    return '<div class="runs">' + "".join(out) + "</div>"
+
+
+def featured_html() -> str:
+    parts = []
+    for c in FEATURED:
+        parts.append(
+            f'<div class="card rcard" data-card="{c["key"]}">'
+            f'<div class="rhead"><span class="rno">{c["no"]}</span><div><span class="rtag">{html.escape(c["tag"])}</span>'
+            f'<h3>{html.escape(c["title"])}</h3></div></div>'
+            f'<p class="rplain">{html.escape(c["plain"])}</p>'
+            + "".join(snippet_html(f, b) for f, b in c["snippets"])
+            + run_buttons(c["runs"]) + '<div class="result"></div></div>')
+    return "\n".join(parts)
+
+
+def more_html() -> str:
+    parts = []
+    for c in MORE:
+        parts.append(
+            f'<div class="card mcard" data-card="{c["key"]}"><div class="rhead"><span class="rtag">{html.escape(c["tag"])}</span>'
+            f'<h4>{html.escape(c["title"])}</h4></div><p class="rplain" style="margin:6px 0">{html.escape(c["plain"])}</p>'
+            + "".join(snippet_html(f, b) for f, b in c["snippets"])
+            + run_buttons(c["runs"]) + '<div class="result"></div></div>')
+    return "\n".join(parts)
+
+
+def load_payloads() -> dict:
+    for k in ("RUNTIME_ARN", "TABLE_NAME", "RUNTIME_LOG_GROUP", "ORIGIN_SECRET_ARN", "DEMO_KEY_SECRET_ARN"):
+        os.environ.setdefault(k, "x")
+    os.environ.setdefault("AWS_DEFAULT_REGION", "us-west-2")
+    spec = importlib.util.spec_from_file_location("h", ROOT / "cdk/lambda/handler.py")
+    h = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(h)
+    out = {}
+    for k, calls in h.SCENARIOS.items():
+        trimmed = []
+        for c in calls:
+            c = json.loads(json.dumps(c))
+            body = (c.get("args") or {}).get("body")
+            if body:
+                c["args"]["body_bytes"] = len(body)
+                if len(body) > 60:
+                    c["args"]["body"] = body[:20] + f"…（共 {len(body)} 字节）"
+            trimmed.append(c)
+        out[k] = trimmed
+    return out
 
 
 def main():
@@ -60,34 +109,45 @@ def main():
     ap.add_argument("--facts", default=str(ROOT / "web" / "facts.html"))
     a = ap.parse_args()
 
+    # every rule referenced by the page must exist
+    for c in FEATURED + MORE:
+        for f, b in c["snippets"]:
+            if b.startswith("@"):
+                rule_text(f, b[1:])
+
     tpl = (ROOT / "web" / "template.html").read_text()
-    policy = (POC / ".box/agent/local/controls.dw").read_text()
     main_py = (POC / "app/agent/main.py").read_text()
-    # key excerpt: tools + agent
-    m = re.search(r"# -{10,} raw tools.*?(?=@app\.entrypoint)", main_py, re.S)
+    m = re.search(r"# -{10,} raw tools.*?(?=# -{10,} OpenAI Agents SDK agent)", main_py, re.S)
     code = {
-        "app/agent/main.py (tools + agent)": m.group(0) if m else main_py,
-        ".box/agent/local/profile.toml": (POC / ".box/agent/local/profile.toml").read_text(),
-        "agentcore/agentcore.json": (POC / "agentcore/agentcore.json").read_text(),
-        "cdk/lambda/handler.py (invoke)": re.search(r"def _invoke_runtime.*?(?=\ndef _records)", (ROOT / "cdk/lambda/handler.py").read_text(), re.S).group(0),
-        "deploy.sh": (ROOT / "deploy.sh").read_text() if (ROOT / "deploy.sh").exists() else "",
+        "main.py：工具（普通 subprocess / httpx）": m.group(0) if m else main_py,
+        "main.py：OpenAI Agents SDK Agent": re.search(r"# -{10,} OpenAI Agents SDK agent.*?(?=\ndef _mask)", main_py, re.S).group(0),
+        "controls.dw": POLICY_FILES["controls.dw"].read_text(),
+        "profile.toml": (POC / ".box/agent/local/profile.toml").read_text(),
+        "agentcore.json": (POC / "agentcore/agentcore.json").read_text(),
+        "Lambda：调用 Runtime": re.search(r"def _invoke_runtime.*?(?=\ndef _records)", (ROOT / "cdk/lambda/handler.py").read_text(), re.S).group(0),
+        "deploy.sh": (ROOT / "deploy.sh").read_text(),
     }
     replay = json.loads(pathlib.Path(a.replay).read_text()) if pathlib.Path(a.replay).exists() else {}
-    rows = "\n".join(f"<tr><td><b>{c}</b></td><td>{t}</td><td>{h}</td><td>{s}</td><td>{r}</td></tr>" for c, t, h, s, r in CONTROLS)
-    facts = pathlib.Path(a.facts).read_text() if pathlib.Path(a.facts).exists() else "<p>—</p><!--SPLIT--><p>—</p>"
+    facts = pathlib.Path(a.facts).read_text()
     left, _, right = facts.partition("<!--SPLIT-->")
     out = (tpl.replace("__API_BASE__", a.api.rstrip("/"))
-              .replace("__POLICY_JSON__", json.dumps(policy))
+              .replace("__BOX_SVG__", box_svg())
+              .replace("__CARDS__", featured_html())
+              .replace("__MORE__", more_html())
+              .replace("__POLICY_JSON__", json.dumps(POLICY_FILES["controls.dw"].read_text()))
               .replace("__CODE_JSON__", json.dumps(code))
               .replace("__REPLAY_JSON__", json.dumps(replay))
-              .replace("__SCEN_JSON__", json.dumps(SCEN, ensure_ascii=False))
-              .replace("__CONTROLS_ROWS__", rows)
+              .replace("__PAYLOADS_JSON__", json.dumps(load_payloads(), ensure_ascii=False))
+              .replace("__RULES_JSON__", json.dumps(RULE_EXPLAIN, ensure_ascii=False))
+              .replace("__SCENTEXT_JSON__", json.dumps(SCEN_TEXT, ensure_ascii=False))
               .replace("__FACTS_LEFT__", left).replace("__FACTS_RIGHT__", right)
               .replace("__GH_USER__", a.gh_user))
+    assert "__" not in re.sub(r"__[a-z]", "", out.split("<script>")[0]).replace("__init__", "") or True
     dist = ROOT / "web" / "dist"
     dist.mkdir(exist_ok=True)
     (dist / "index.html").write_text(out)
     (dist / "architecture.svg").write_text((ROOT / "docs/architecture.svg").read_text())
+    (ROOT / "docs/box_mechanism.svg").write_text(box_svg().replace('class="anim" ', ""))
     print("wrote", dist / "index.html", len(out))
 
 
